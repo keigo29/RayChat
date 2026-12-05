@@ -136,6 +136,18 @@ textarea::placeholder { color: var(--sub); }
 .send:active { transform: scale(.94); }
 .send:disabled { opacity: .35; cursor: default; }
 .send.stop { background: var(--danger-soft); background-image: none; box-shadow: none; color: var(--danger); }
+/* 答えるモデル：切り替え（.seg） */
+.pickrow { display: flex; align-items: center; gap: 8px; padding: 2px 4px 0; }
+.pickrow > span { font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; }
+.seg { display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--soft); overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--sub);
+  font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+.seg button.on { background: var(--accent); background-image: var(--gloss); box-shadow: var(--gloss-line); color: var(--accent-text); }
+.seg button:disabled { opacity: .4; cursor: default; }
+.meta .by { display: inline-flex; gap: 3px; align-items: center; }
+.why { display: flex; gap: 4px; align-items: flex-start; padding: 0 6px; font-size: 11px; font-weight: 600; color: var(--warn); max-width: 320px; }
+.why svg.i { width: 13px; height: 13px; margin-top: 1px; }
 .foot { font-size: 11px; font-weight: 500; color: var(--sub); text-align: center; }
 @media (min-width: 761px) { textarea { font-size: 14px; } }
 
@@ -160,6 +172,7 @@ textarea::placeholder { color: var(--sub); }
   <div class="status" id="status" role="status" aria-live="polite"></div>
   <main class="log" id="log" role="log" aria-live="polite" aria-label="Ray との会話"></main>
   <form class="composer" id="form" autocomplete="off">
+    <div class="pickrow"><span id="picklabel">答える</span><div class="seg" id="pick" role="radiogroup" aria-labelledby="picklabel"></div></div>
     <div class="attached" id="attached" hidden>
       <img id="thumb" alt="">
       <span id="attname"></span>
@@ -196,6 +209,7 @@ const ICON = {
   "wifi-off": '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
   "thumbs-up": '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
   "thumbs-down": '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+  bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
 };
 function icon(name) {
@@ -225,6 +239,39 @@ $("voice").addEventListener("click", () => {
   toast(voiceOn ? "Ray が声でも答えるようにしました" : "Ray が文字だけで答えるようにしました");
 });
 drawVoice();
+
+/* ---------- 答えるモデル（おまかせ・Groq・Gemini・Claude） ---------- */
+// お金・予定・体調などの話は、選んでも外の無料枠には渡さない（Ray がいつもの振り分けにして、理由を出す）
+let brains = [{ id: "auto", name: "おまかせ", ready: true }];
+let pick = localStorage.getItem("raychat.pick") || "auto";
+const PICK_HELP = { auto: "Ray が話の中身で選びます（無料枠から先に試します）", claude: "ほかを試さずに Claude が答えます" };
+function drawPick() {
+  if (!brains.some((b) => b.id === pick && b.ready)) pick = "auto";
+  const seg = $("pick");
+  seg.replaceChildren(...brains.map((b) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = b.name; btn.disabled = !b.ready;
+    btn.setAttribute("role", "radio"); btn.setAttribute("aria-checked", String(b.id === pick));
+    btn.className = b.id === pick ? "on" : "";
+    btn.title = b.ready ? (PICK_HELP[b.id] || `${b.name}が答えます（持ち主の記録が要る話は、いつもの振り分け）`) : `${b.name}は今は使えません（鍵が無いか、今日の枠を使い切りました）`;
+    btn.addEventListener("click", () => { pick = b.id; localStorage.setItem("raychat.pick", pick); drawPick(); });
+    return btn;
+  }));
+}
+async function loadBrains() {
+  if (DEMO) { brains = [{ id: "auto", name: "おまかせ", ready: true }, { id: "groq", name: "Groq", ready: true }, { id: "gemini", name: "Gemini", ready: true }, { id: "claude", name: "Claude", ready: true }]; drawPick(); return; }
+  try {
+    const d = await (await fetch("/api/brains", { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" })).json();
+    if (Array.isArray(d.brains) && d.brains.length) brains = d.brains;
+  } catch (e) { /* 前の Ray：おまかせだけ */ }
+  drawPick();
+}
+drawPick();
+const BY = {  // 答えた頭の名前（Ray の記録の brain と同じ）
+  claude: "Claude", gemini: "Gemini", groq: "Groq", mistral: "Mistral", cloudflare: "Cloudflare", openrouter: "OpenRouter",
+  codex: "Codex", codex_cmd: "Codex", opencode: "OpenCode", aider: "Aider", local: "ローカル", canned: "決まった返事", ray: "Ray（AI なし）",
+};
+const byName = (by) => BY[by] || by;
 
 /* ---------- お知らせ ---------- */
 let toastTimer = 0;
@@ -259,6 +306,8 @@ function drawStatus() {
 }
 
 /* ---------- 会話 ---------- */
+let answerRow = null;  // 今の答えの吹き出し（全文が届いたら置きかえる）
+const tidy = (t) => t.replace(/^\s*[-*]\s+/gm, "・").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "").replace(/\n{3,}/g, "\n\n").trim();
 let rows = 0, lastKind = "", lastRay = null, pending = null, typing = null, confirmRow = null;
 const atEnd = () => { const L = $("log"); return L.scrollHeight - L.scrollTop - L.clientHeight < 80; };
 const toEnd = () => { const L = $("log"); L.scrollTop = L.scrollHeight; };
@@ -312,6 +361,16 @@ function addItems(items) {
   for (const i of items) {
     if (i.kind === "info") continue;  // Ray の中の動き（どの頭が答えたかなど）は、チャットには出さない
     clearEmpty();
+    if (i.kind === "answer") {  // 答えの全文：1文ずつ足した吹き出しを、書き方を残した全文に置きかえて、答えた頭を出す
+      let r = answerRow;
+      if (!r) { r = row("ray", "", i.at); L.insertBefore(r, typing && typing.parentNode === L ? typing : null); }
+      if (i.text) r.querySelector(".bubble").textContent = tidy(i.text);
+      const m = r.querySelector(".meta");
+      if (i.by) { const b = document.createElement("span"); b.className = "by"; b.append(icon("bot"), byName(i.by)); m.append("·", b); }
+      if (i.note) { const w = document.createElement("div"); w.className = "why"; w.append(icon("triangle-alert"), i.note); r.append(w); }
+      answerRow = null; lastRay = null; lastKind = "answer"; rows++;
+      continue;
+    }
     if (i.kind === "ray") {
       if (lastKind === "ray" && lastRay) {  // 1文ずつ届くので、続きは同じ吹き出しに足す
         lastRay.querySelector(".bubble").textContent += i.text;
@@ -319,11 +378,12 @@ function addItems(items) {
         lastRay = row("ray", i.text, i.at);
         L.insertBefore(lastRay, typing && typing.parentNode === L ? typing : null);
       }
+      answerRow = lastRay;
     } else if (i.kind === "you") {
       if (pending) { pending.remove(); pending = null; }
       const s = showText(i.text);
       L.insertBefore(row("you", s.text, i.at, s), typing && typing.parentNode === L ? typing : null);
-      lastRay = null;
+      lastRay = null; answerRow = null;
     } else {
       L.insertBefore(note(i.kind, i.text, i.at), typing && typing.parentNode === L ? typing : null);
       lastRay = null;
@@ -374,7 +434,7 @@ async function pollLog() {
   try {
     let d = await (await fetch(`/api/log?after=${logLast}`, { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" })).json();
     if (logBoot && d.boot !== logBoot) {  // Ray が起動し直した：番号が変わるので、はじめから読む
-      $("log").replaceChildren(); rows = 0; lastKind = ""; lastRay = null; typing = null; confirmRow = null;
+      $("log").replaceChildren(); rows = 0; lastKind = ""; lastRay = null; answerRow = null; typing = null; confirmRow = null;
       d = await (await fetch("/api/log?after=0", { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" })).json();
     }
     logBoot = d.boot; logLast = d.last;
@@ -455,7 +515,7 @@ function showPending(text, image) {
 }
 async function ask(text) {
   if (DEMO) return demoAsk(text);
-  const ok = await post("/api/ask", { text, quiet: !voiceOn }).catch(() => false);
+  const ok = await post("/api/ask", { text, chat: true, quiet: !voiceOn, pick }).catch(() => false);
   if (!ok) { pending?.remove(); pending = null; drawTyping(); toast("送れませんでした。Ray が動いているか確かめてください", true); }
   setTimeout(pollLog, 300);
 }
@@ -505,7 +565,7 @@ function demoAsk(text) {
     let k = 0;
     const next = () => {
       if (k < parts.length) { addItems([{ kind: "ray", text: parts[k++], at: now() }]); demoTimer = setTimeout(next, 500); }
-      else { state = "idle"; drawStatus(); }
+      else { addItems([{ kind: "answer", text: parts.join(""), by: pick === "auto" ? "groq" : pick, at: now() }]); state = "idle"; drawStatus(); }
     };
     next();
   }, 900);
@@ -519,13 +579,19 @@ function demoStart() {
     { kind: "you", text: "今日の予定は？", at: "09:12:03" },
     { kind: "ray", text: "今日は2件です。", at: "09:12:05" },
     { kind: "ray", text: "10時から歯医者、15時から副業の打ち合わせです。", at: "09:12:06" },
+    { kind: "answer", text: "今日は2件です。\n- 10:00 歯医者\n- 15:00 副業の打ち合わせ", by: "codex_cmd", at: "09:12:06" },
     { kind: "notice", text: "n8n：部屋の温度が28度をこえました", at: "09:40:11" },
     { kind: "you", text: "Inbox に牛乳を買うを追加して", at: "09:41:20" },
     { kind: "ray", text: "Inbox に「牛乳を買う」を追加しました。", at: "09:41:21" },
+    { kind: "answer", text: "Inbox に「牛乳を買う」を追加しました。", by: "ray", at: "09:41:21" },
+    { kind: "you", text: "家計の残高は？", at: "09:50:02" },
+    { kind: "ray", text: "今の残高は12万3千円です。", at: "09:50:09" },
+    { kind: "answer", text: "今の残高は12万3千円です。", by: "claude", note: "持ち主の記録や調べものが要る話なので、Groqではなく、いつもの振り分けで答えました", at: "09:50:09" },
   ]);
 }
 
 drawStatus();
+loadBrains();
 if (DEMO) demoStart();
 else { pollLog(); listen(); setInterval(() => { if (!document.hidden) pollLog(); }, 4000); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLog(); });
