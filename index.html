@@ -46,7 +46,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }  /* 画面全体は動かさない */
 body {
   color: var(--text); font-size: 14px; letter-spacing: -.005em; line-height: 1.45;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
@@ -60,7 +60,7 @@ body {
 svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 画面の形：左にチャットの一覧、右に見出し・会話・下の入力 */
-.shell { display: flex; height: 100dvh; }
+.shell { display: flex; height: 100dvh; overflow: hidden; }
 .main { flex: 1; min-width: 0; }
 .side { width: 280px; flex: none; display: flex; flex-direction: column; gap: 12px; background: var(--card); border-right: 1px solid var(--line);
   padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); }
@@ -127,7 +127,7 @@ h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; white-space
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* 会話 */
-.log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+.log { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; touch-action: pan-y pinch-zoom; display: flex; flex-direction: column; gap: 10px;
   padding: 4px 2px 8px; overscroll-behavior: contain; }
 .row { display: flex; flex-direction: column; max-width: 84%; gap: 2px; }
 .row.you { align-self: flex-end; align-items: flex-end; }
@@ -218,7 +218,7 @@ textarea::placeholder { color: var(--sub); }
     padding: 6px 8px env(safe-area-inset-bottom); border-right: 0; border-top: 1px solid var(--line); }
   .tabs button { flex: 1; max-width: 96px; }
   .main { order: 1; min-height: 0; flex: 1; }
-  .app, .view { height: 100%; }
+  .shell .app, .shell .view { height: 100%; }  /* 下の 100dvh の指定に負けないように */
   .app { padding-bottom: 10px; }
   body.typing .tabs { display: none; }  /* 入力中は、キーボードの上に下のタブを出さない */
 }
