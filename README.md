@@ -21,6 +21,19 @@ Siri と Siri アプリのような関係です。
   - いちばん上の「声の Ray と共有」は、声の Ray と同じ会話です（声で話した分も出る）
   - チャットは Ray を動かす Mac に残ります（`~/.ray/chats`）。机の Ray と iPhone 用の Ray が同じ場所を読むので、Mac で始めたチャットの続きを iPhone で書けます
 - 「〜しますか？」と聞かれたら、「はい」「いいえ」を押して返せます
+- **答えを少しずつ出します**：チャットの中では、Ray が書いた文から順に出して、答え終わったら書き方を整えた全文に置きかえます
+- **答えの書き方**：箇条書き・番号つきの手順・表・太字・コードの囲み（写すボタンつき）・リンクを、そのまま読みやすく出します
+- **吹き出しの下のボタン**：写す（Lucide `copy`）。チャットの最後の答えは「作り直す」（`refresh-cw`）、最後の頼みは「直して送る」（`pencil`）。どちらも前の答えを消して、話の続きを頼む前に戻してから頼み直します
+- **次に聞くことの候補**：答えの下に、次に聞きそうなことのボタンを2〜3個出します（Ray が答えの最後に「候補：…」と書いたとき）
+- **チャットを探す**：一覧の上の欄で、題とやり取りの中から探せます
+- **答えができたら知らせる**（Lucide `bell`）：画面を閉じている間に答えができたら、端末に知らせます。iPhone はホーム画面に置いたアプリで、右上のベルを押してオンにします（iOS 16.4 から）。画面を見ている間は知らせません。押すと、そのチャットが開きます
+- **覚えておく**：「〜を覚えて」と頼むと、Claude が Cmd の `Notes/Rayの覚え書き.md` に書き足し、関わる話のときに読みます。予定・やることの話は、今日のデイリーと Inbox を読んでから答えます
+- **タブ**（Mac は左、スマホは下）：チャット・予定・やること・記録（お金・筋トレ）。どれも Ray を動かす Mac の Cmd を読みます（MD Workstation と同じ書き方。AI は呼ばない）
+  - 予定：月のカレンダー。予定（時刻つき）・期限（📅）・節目（`#節目`）を点の色と言葉で分けて、押した日の一覧を下に出す
+  - やること：期限切れ・今日・7日以内・それより先・期限なしに分けて出す。丸を押すと終わり（`[x]`）にでき、もう一度押すと戻せる。上の欄から Inbox に足せる（期限もつけられる）。「プロジェクト」で、プロジェクトごと（色つき）に分けて見られる
+  - 記録 → お金：`Data/kakei.json` の月の使ったお金・入ったお金・残高（口座の最初の残高＋記録した出入り）、6か月の使ったお金、使いみち、口座、出入り
+  - 記録 → 筋トレ：`Data/kintore/sets.csv` の最近の記録、種目ごとの推定1RM の移り変わり、`Notes/筋トレメニュー.md` のメニュー
+  - 書くのは、やることを終わりにする（戻す）と、Inbox に足すことだけ。書いたら Ray が Cmd にコミットします
 - 画面は Cmd の `Design/Workstation の型.md`（MD Workstation と同じ見た目）を守ります。くわしくは Cmd の `Design/アプリ/RayChat.md`
 
 ## 使い方
@@ -72,16 +85,19 @@ RayChat は、Ray が `/chat` で出します。Ray の中で開くので、合�
 |---|---|
 | `POST /api/ask` `{"text", "chat": true, "quiet": true, "pick": "auto"}` | 頼む。`chat` でチャット用の書き方・振り分け（下）。`quiet` なら声・効果音・あとで聞くのをやめる。`pick` は選んだモデル |
 | `GET /api/brains` | 選べるモデル（`id`・`name`・`ready`） |
-| `GET /api/chats`・`GET /api/chats/<id>` | チャットの一覧・中身（`messages`：`role` you / ray、`text`、`by`、`note`、`at`、`date`） |
-| `POST /api/chats`・`/api/chats/<id>/rename`・`/api/chats/<id>/delete` | チャットを作る・名前を変える・消す。頼むときは `/api/ask` に `"thread": "<id>"` |
+| `GET /api/chats`・`GET /api/chats/<id>` | チャットの一覧・中身（`messages`：`role` you / ray、`text`、`by`、`note`、`suggest`、`at`、`date`）。`?q=言葉` で探す（`snippet` つき） |
+| `POST /api/chats`・`/api/chats/<id>/rename`・`/api/chats/<id>/delete` | チャットを作る・名前を変える・消す。頼むときは `/api/ask` に `"thread": "<id>"`。`"redo": true` で最後の頼みと答えを消して頼み直す |
+| `GET /api/view/calendar?month=YYYY-MM`・`/todos`・`/money?month=`・`/workout` | タブの中身（Cmd を読んだもの） |
+| `POST /api/view/todo` `{"source","line","raw","done"}`・`/api/view/todo/add` `{"text","due"}` | やることを終わりにする（戻す）・Inbox に足す。読んだ時から行が変わっていたら書かない（409） |
+| `GET /api/push`・`POST /api/push/subscribe` `{"sub"}`・`unsubscribe`・`seen` `{"endpoint","visible"}`・`test` | 知らせ（Web Push）。鍵と送り先は Mac の `~/.ray/` |
 | `GET /api/log?after=番号` | その日の会話（`you`・`ray`・`notice`・`warn`・`info`・`answer`）。Ray は1文ずつ足すので、続いた `ray` は1つの吹き出しにまとめ、`answer`（書き方を残した全文と、答えたモデル `by`・選んだモデルで答えなかった理由 `note`）が届いたら置きかえる |
-| `GET /events` | 状態（待機・考え中・答えている・確認待ち）。変わったらすぐ会話を読み直す |
+| `GET /events` | 状態（待機・考え中・答えている・確認待ち）と、答えている途中の文（`partial`）。変わったらすぐ会話を読み直す |
 | `POST /api/image` / `POST /api/stop` | 画像をつける・止める |
 
 ### チャットのときだけの振り分け（声の Ray は変わらない）
 
 - 無料枠（Groq・Gemini・Mistral・Cloudflare・OpenRouter）を、ぜんぶ試してから Claude に回す。1段で返事が始まるまで 10秒待つ（声は2段まで・4秒。`[free] chat_timeout` で変えられる）
-- 話し方の決まりを、読み上げ用（3文まで・記号なし）からチャット用（長さは自由・箇条書き可・画面の指示なし）に切りかえる。Claude には頼みの頭に添える
+- 話し方の決まりを、読み上げ用（3文まで・記号なし）からチャット用（長さは自由・Markdown 可・画面の指示なし・最後に「候補：…」）に切りかえる。Claude には頼みの頭に添える（今日のデイリーと覚え書きの場所も）
 - 持ち主のデータを外に渡さない決まりは、声の Ray と同じ
 
 どれも決まったヘッダー `X-Ray: 1` をつけます（ほかのサイトから勝手に使われないため。サーバーの Ray では、ログインの cookie も要ります）。
@@ -94,3 +110,5 @@ RayChat は、Ray が `/chat` で出します。Ray の中で開くので、合�
 open index.html          # 見本の会話
 open "index.html?empty"  # 何もないとき
 ```
+
+タブの見本は `?demo&tab=calendar`（`todos`・`records`）、チャットの見本は `?demo&chat` です。
