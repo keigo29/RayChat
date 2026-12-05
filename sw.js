@@ -1,8 +1,9 @@
 /* RayChat の Service Worker（Ray が /chat-sw.js で出す。働く範囲は /chat だけ）
    - 画面（/chat）：まずネットから。つながらないときは、前に開いた画面を出す（会話は Ray につながってから読む）
    - アイコン・manifest：取っておいたものを使う
-   - 会話・状態・頼み（/api・/events）には触らない（いつも Ray から直に） */
-const CACHE = "raychat-v1";
+   - 会話・状態・頼み（/api・/events）には触らない（いつも Ray から直に）
+   - 知らせ（Web Push）：答えができたら出す。押したら、そのチャットを開く */
+const CACHE = "raychat-v2";
 const SHELL = "/chat";
 const FILES = ["/chat/icon-180.png", "/chat/icon-192.png", "/chat/icon-512.png", "/chat.webmanifest"];
 
@@ -33,4 +34,23 @@ self.addEventListener("fetch", (e) => {
   if (FILES.includes(url.pathname)) {
     e.respondWith(caches.match(url.pathname).then((hit) => hit || fetch(e.request)));
   }
+});
+
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Ray チャット", {
+    body: d.body || "答えができました", tag: d.tag || "raychat", renotify: true,
+    icon: "/chat/icon-192.png", badge: "/chat/icon-192.png", data: { url: d.url || "/chat" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/chat", location.origin);
+  if (url.origin !== location.origin || !url.pathname.startsWith("/chat")) return;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => new URL(c.url).pathname.startsWith("/chat"));
+    if (open) return open.navigate(url.href).then((c) => (c || open).focus()).catch(() => open.focus());
+    return self.clients.openWindow(url.href);
+  }));
 });
