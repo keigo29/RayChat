@@ -17,6 +17,9 @@ Siri と Siri アプリのような関係です。
 - 下の「答える」で、答えるモデルを選べます（おまかせ・Groq・Gemini・Claude）。使えないもの（鍵が無い・今日の枠を使い切った）は押せません
   - お金・予定・体調・メモなど持ち主の記録が要る話と、調べもの・画像は、Groq や Gemini を選んでも外には渡さず、いつもの振り分けで答えます。そのときは理由を吹き出しの下に出します
   - Claude を選ぶと、ほかを試さずに Claude が答えます
+- **チャットを分けられます**（ChatGPT のように）。左の「新しいチャット」（Lucide `square-pen`）で始めた話は、そのチャットの中だけで続きます。一覧は、今日・昨日・7日以内・それより前に分けて出し、名前を変える（`pencil`）・消す（`trash-2`）ができます。スマホでは左上（`panel-left`）で一覧を開きます
+  - いちばん上の「声の Ray と共有」は、声の Ray と同じ会話です（声で話した分も出る）
+  - チャットは Ray を動かす Mac に残ります（`~/.ray/chats`）。机の Ray と iPhone 用の Ray が同じ場所を読むので、Mac で始めたチャットの続きを iPhone で書けます
 - 「〜しますか？」と聞かれたら、「はい」「いいえ」を押して返せます
 - 画面は Cmd の `Design/Workstation の型.md`（MD Workstation と同じ見た目）を守ります。くわしくは Cmd の `Design/アプリ/RayChat.md`
 
@@ -43,12 +46,34 @@ RayChat は、Ray が `/chat` で出します。Ray の中で開くので、合�
 
 右上の Lucide `audio-lines` を押すと、声の Ray の画面に移ります。
 
+## スマホのホーム画面に置く（PWA）
+
+1. Mac を iPhone 用のサーバーにする（actionwithvoice の `desk/server/mac.md`。`setup-mac.sh` が RayChat もクローンします）
+2. iPhone（Tailscale をつないだ状態）の Safari で `https://〜.ts.net/chat` を開き、合言葉でログインする
+3. 共有 → ホーム画面に追加。吹き出しの「Ray」のアイコンで、「Ray チャット」として置かれます（声の Ray とは別のアイコン）
+
+- 画面の上の帯は、ライトとダークに合わせます。Ray につながらないときも、前に開いた画面は出ます（`sw.js`。会話はつながってから読みます）
+- 画面を新しくしたら、ホーム画面のアプリを一度完全に閉じて開き直します
+
+## アイコン（CP Mono）
+
+アイコンの字「Ray」は、声の Ray の画面と同じ **CP Mono**（CPMono_v07 Plain）です。`icon.svg` が元で、PNG は Mac で作ります。
+
+```sh
+~/actionwithvoice/desk/.venv/bin/python ~/RayChat/make-icons.py
+```
+
+- Mac に入っている CP Mono か、Ray の `desk/ray/ui/fonts/CPMono_v07_Plain.otf` を使います。どちらも無いときは、ほかの字で作らずに止まります
+- 作り直したら、ホーム画面のアイコンを一度消して、追加し直します
+
 ## Ray とのやり取り（Ray の側に用意してある口）
 
 | 口 | 中身 |
 |---|---|
 | `POST /api/ask` `{"text", "chat": true, "quiet": true, "pick": "auto"}` | 頼む。`chat` でチャット用の書き方・振り分け（下）。`quiet` なら声・効果音・あとで聞くのをやめる。`pick` は選んだモデル |
 | `GET /api/brains` | 選べるモデル（`id`・`name`・`ready`） |
+| `GET /api/chats`・`GET /api/chats/<id>` | チャットの一覧・中身（`messages`：`role` you / ray、`text`、`by`、`note`、`at`、`date`） |
+| `POST /api/chats`・`/api/chats/<id>/rename`・`/api/chats/<id>/delete` | チャットを作る・名前を変える・消す。頼むときは `/api/ask` に `"thread": "<id>"` |
 | `GET /api/log?after=番号` | その日の会話（`you`・`ray`・`notice`・`warn`・`info`・`answer`）。Ray は1文ずつ足すので、続いた `ray` は1つの吹き出しにまとめ、`answer`（書き方を残した全文と、答えたモデル `by`・選んだモデルで答えなかった理由 `note`）が届いたら置きかえる |
 | `GET /events` | 状態（待機・考え中・答えている・確認待ち）。変わったらすぐ会話を読み直す |
 | `POST /api/image` / `POST /api/stop` | 画像をつける・止める |

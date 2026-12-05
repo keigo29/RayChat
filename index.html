@@ -59,13 +59,56 @@ body {
 }
 svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 画面の形：上の見出し・会話・下の入力 */
+/* 画面の形：左にチャットの一覧、右に見出し・会話・下の入力 */
+.shell { display: flex; height: 100dvh; }
+.main { flex: 1; min-width: 0; }
+.side { width: 280px; flex: none; display: flex; flex-direction: column; gap: 12px; background: var(--card); border-right: 1px solid var(--line);
+  padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); }
+.side .top { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.side .top b { flex: 1; font-size: 15px; font-weight: 700; }
+.side .new { width: 100%; justify-content: center; height: 40px; }
+.list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.list .grp { font-size: 11px; font-weight: 600; color: var(--sub); padding: 10px 10px 4px; }
+.thread { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 4px 0 10px; border-radius: 14px; cursor: pointer;
+  color: var(--text); transition: background .15s; }
+.thread:hover { background: color-mix(in srgb, var(--text) 4%, var(--card)); }
+.thread.on { background: var(--soft); }
+.thread .t { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread.on .t { font-weight: 600; }
+.thread .busy { color: var(--sub); }
+.thread .busy svg.i { width: 14px; height: 14px; animation: spin 1.2s linear infinite; }
+.thread .acts { display: none; gap: 2px; }
+.thread:hover .acts, .thread.on .acts { display: flex; }
+.thread .acts .iconBtn { width: 28px; height: 28px; background: transparent; box-shadow: none; color: var(--sub); }
+.thread .acts .iconBtn svg.i { width: 15px; height: 15px; }
+.scrim { display: none; }
+#menu, #closeSide { display: none; }
+@media (max-width: 900px) {
+  .side { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 30; transform: translateX(-105%);
+    transition: transform .2s; box-shadow: var(--shadow-lg); border-right: 0; }
+  .shell.open .side { transform: none; }
+  .shell.open .scrim { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.3); }
+  #menu, #closeSide { display: grid; }
+}
+.day { align-self: center; font-size: 11px; font-weight: 600; color: var(--sub); padding: 4px 0; }
+
+/* ダイアログ（名前を変える・消す） */
+dialog { border: 0; border-radius: 28px; padding: 24px; width: min(360px, 90vw); background: var(--card); color: var(--text); box-shadow: var(--shadow-lg); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog h2 { margin: 0 0 8px; font-size: 20px; font-weight: 700; }
+dialog p { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--sub); }
+dialog .inp { width: 100%; height: 46px; border-radius: 14px; border: 0; background: var(--soft); color: var(--text); padding: 0 14px;
+  font: inherit; font-size: 16px; margin-bottom: 16px; outline: 0; }
+dialog .row2 { display: flex; justify-content: flex-end; gap: 8px; }
+.btn.primary { background: var(--accent); background-image: var(--gloss); box-shadow: var(--gloss-line); color: var(--accent-text); }
+.btn.danger { background: var(--danger); color: #fff; }
+
 .app { height: 100dvh; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column;
   padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
 header { display: flex; align-items: flex-end; gap: 8px; }
 header .ttl { flex: 1; min-width: 0; }
 .eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; color: var(--sub); }
-h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; }
+h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .iconBtn { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center;
   background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); cursor: pointer; text-decoration: none;
@@ -160,11 +203,20 @@ textarea::placeholder { color: var(--sub); }
 </style>
 </head>
 <body>
+<div class="shell" id="shell">
+<aside class="side" id="side" aria-label="チャットの一覧">
+  <div class="top"><b>チャット</b><button type="button" class="iconBtn" id="closeSide" title="一覧を閉じる" aria-label="一覧を閉じる"></button></div>
+  <button type="button" class="btn primary new" id="newChat"></button>
+  <nav class="list" id="list"></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main">
 <div class="app">
   <header>
+    <button type="button" class="iconBtn" id="menu" title="チャットの一覧" aria-label="チャットの一覧"></button>
     <div class="ttl">
-      <div class="eyebrow">RAY</div>
-      <h1>チャット</h1>
+      <div class="eyebrow">RAY チャット</div>
+      <h1 id="title">チャット</h1>
     </div>
     <button type="button" class="iconBtn" id="voice" title="声でも答える：切" aria-label="声でも答える：切" aria-pressed="false" hidden></button>
     <a class="iconBtn" id="toRay" href="/" title="声の Ray をひらく" aria-label="声の Ray をひらく"></a>
@@ -187,6 +239,16 @@ textarea::placeholder { color: var(--sub); }
   </form>
   <div class="foot" id="foot">声の Ray と同じ話の続きになります</div>
 </div>
+</div>
+</div>
+<dialog id="dlg">
+  <form method="dialog">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgMsg"></p>
+    <input class="inp" id="dlgInput" maxlength="40" aria-label="チャットの名前">
+    <div class="row2"><button class="btn" value="no" id="dlgNo">やめる</button><button class="btn" value="yes" id="dlgYes"></button></div>
+  </form>
+</dialog>
 <div id="toast" role="status"></div>
 <script>
 "use strict";
@@ -209,6 +271,10 @@ const ICON = {
   "wifi-off": '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
   "thumbs-up": '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
   "thumbs-down": '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+  "panel-left": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+  "square-pen": '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  "trash-2": '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
   bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
 };
@@ -219,7 +285,8 @@ function icon(name) {
   return s;
 }
 const $ = (id) => document.getElementById(id);
-for (const [id, name] of [["toRay", "audio-lines"], ["attach", "plus"], ["unattach", "x"], ["send", "arrow-up"]]) $(id).append(icon(name));
+for (const [id, name] of [["toRay", "audio-lines"], ["attach", "plus"], ["unattach", "x"], ["send", "arrow-up"], ["menu", "panel-left"], ["closeSide", "x"]]) $(id).append(icon(name));
+$("newChat").append(icon("square-pen"), "新しいチャット");
 
 const REMOTE = !!window.RAY_REMOTE;  // サーバーの Ray（iPhone から）
 const DEMO = !window.RAY_BOOT || new URLSearchParams(location.search).has("demo");  // Ray の外で開いた：見本で動かす
@@ -343,8 +410,9 @@ function drawEmpty() {
   const e = document.createElement("div");
   e.className = "empty";
   const b = document.createElement("b"), p = document.createElement("p"), c = document.createElement("div");
-  b.textContent = "まだ今日の会話はありません";
-  p.textContent = "下に書いて、Ray に頼めます。声で話した分も、ここに出ます。";
+  b.textContent = current ? "新しいチャット" : "まだ今日の会話はありません";
+  p.textContent = current ? "ここで始めた話は、ほかのチャットや声の Ray とは別に続きます。"
+    : "下に書いて、Ray に頼めます。声で話した分も、ここに出ます。";
   c.className = "chips";
   for (const s of SUGGEST) {
     const btn = document.createElement("button");
@@ -365,9 +433,7 @@ function addItems(items) {
       let r = answerRow;
       if (!r) { r = row("ray", "", i.at); L.insertBefore(r, typing && typing.parentNode === L ? typing : null); }
       if (i.text) r.querySelector(".bubble").textContent = tidy(i.text);
-      const m = r.querySelector(".meta");
-      if (i.by) { const b = document.createElement("span"); b.className = "by"; b.append(icon("bot"), byName(i.by)); m.append("·", b); }
-      if (i.note) { const w = document.createElement("div"); w.className = "why"; w.append(icon("triangle-alert"), i.note); r.append(w); }
+      decorate(r, i.by, i.note);
       answerRow = null; lastRay = null; lastKind = "answer"; rows++;
       continue;
     }
@@ -394,21 +460,32 @@ function addItems(items) {
   drawTyping();
   if (end) toEnd();
 }
+function decorate(r, by, note) {  // 答えた頭と、選んだ頭で答えなかった理由
+  const m = r.querySelector(".meta");
+  if (by) { const b = document.createElement("span"); b.className = "by"; b.append(icon("bot"), byName(by)); m.append("·", b); }
+  if (note) { const w = document.createElement("div"); w.className = "why"; w.append(icon("triangle-alert"), note); r.append(w); }
+}
+// いま動いている頼みが、見ている所（声と共有／このチャット）のものか
+const here = () => (current && current !== "new" ? hubThread === current : !hubThread);
 function drawTyping() {
-  const want = state === "thinking" || (pending && state !== "speaking");
+  const busy = (state === "thinking" || state === "speaking") && here();
+  // 声と共有では、話している文が1文ずつ会話に足される。チャットでは、答え終わるまで、話している文をここに出す
+  const want = (state === "thinking" && here()) || (pending && state !== "speaking") || (busy && current && state === "speaking");
   if (want && !typing) {
     typing = document.createElement("div");
     typing.className = "row ray";
     typing.setAttribute("aria-label", "Ray が考えています");
-    const b = document.createElement("div");
-    b.className = "bubble typing"; b.innerHTML = "<b></b><b></b><b></b>";
-    typing.append(b);
+    typing.append(document.createElement("div"));
   }
-  if (want) { clearEmpty(); const end = atEnd(); $("log").append(typing); if (end) toEnd(); }
-  else if (typing) { typing.remove(); }
+  if (want) {
+    const b = typing.firstChild;
+    if (current && state === "speaking" && stateText) { b.className = "bubble"; b.textContent = stateText; }
+    else if (!b.classList.contains("typing")) { b.className = "bubble typing"; b.innerHTML = "<b></b><b></b><b></b>"; }
+    clearEmpty(); const end = atEnd(); $("log").append(typing); if (end) toEnd();
+  } else if (typing) { typing.remove(); }
 }
 function drawConfirm() {  // 「〜しますか？」への答えを、押して返せるようにする
-  if (state !== "confirm") { confirmRow?.remove(); confirmRow = null; return; }
+  if (state !== "confirm" || askedIn !== current) { confirmRow?.remove(); confirmRow = null; return; }
   if (confirmRow) return;
   confirmRow = document.createElement("div");
   confirmRow.className = "chips left";
@@ -421,6 +498,163 @@ function drawConfirm() {  // 「〜しますか？」への答えを、押して
   $("log").append(confirmRow); toEnd();
 }
 
+/* ---------- チャット（ChatGPT のように話ごとに分ける） ---------- */
+// current：""＝声の Ray と共有（その日の会話ログ）、"new"＝まだ作っていない新しいチャット、ほか＝チャットの番号
+let current = localStorage.getItem("raychat.chat") || "";
+if (current === "new") current = "";
+let chats = [], hubThread = "", chatsStamp = 0, askedIn = "", pendingBase = 0;
+function resetLog() {
+  $("log").replaceChildren(); rows = 0; lastKind = ""; lastRay = null; answerRow = null; typing = null; confirmRow = null;
+}
+function titleOf(id) {
+  if (!id) return "声の Ray と共有";
+  if (id === "new") return "新しいチャット";
+  return (chats.find((c) => c.id === id) || {}).title || "チャット";
+}
+function drawHead() {
+  $("title").textContent = titleOf(current);
+  document.title = current ? `${titleOf(current)} – Ray チャット` : "Ray チャット";
+  $("foot").textContent = DEMO ? "見本で動いています。Ray の /chat で開くと、Ray とつながります"
+    : current ? "このチャットの中だけで話が続きます" : "声の Ray と同じ話の続きになります";
+}
+function groupOf(t) {  // 一覧の見出し：今日・昨日・7日以内・それより前
+  const d = new Date(t * 1000), n = new Date(), day = 86400000;
+  const start = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+  if (d >= start) return "今日";
+  if (d >= start - day) return "昨日";
+  if (d >= start - 6 * day) return "7日以内";
+  return "それより前";
+}
+function drawSide() {
+  const L = $("list"), items = [];
+  const item = (id, title, iconName) => {
+    const a = document.createElement("div");
+    a.className = "thread" + (id === current ? " on" : ""); a.tabIndex = 0; a.setAttribute("role", "button");
+    a.setAttribute("aria-current", String(id === current));
+    if (iconName) a.append(icon(iconName));
+    const t = document.createElement("span"); t.className = "t"; t.textContent = title; a.append(t);
+    if (hubThread && hubThread === id && state !== "idle") { const b = document.createElement("span"); b.className = "busy"; b.title = "答えています"; b.append(icon("loader")); a.append(b); }
+    if (id && id !== "new") {
+      const acts = document.createElement("span"); acts.className = "acts";
+      for (const [name, label, fn] of [["pencil", "名前を変える", renameChat], ["trash-2", "消す", deleteChat]]) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "iconBtn"; b.title = label; b.setAttribute("aria-label", `${title}の${label}`); b.append(icon(name));
+        b.addEventListener("click", (e) => { e.stopPropagation(); fn(id); });
+        acts.append(b);
+      }
+      a.append(acts);
+    }
+    a.addEventListener("click", () => select(id));
+    a.addEventListener("keydown", (e) => { if (e.key === "Enter") select(id); });
+    return a;
+  };
+  items.push(item("", "声の Ray と共有", "audio-lines"));
+  if (current === "new") items.push(item("new", "新しいチャット", "square-pen"));
+  let group = "";
+  for (const c of chats) {
+    const g = groupOf(c.updated || 0);
+    if (g !== group) { group = g; const h = document.createElement("div"); h.className = "grp"; h.textContent = g; items.push(h); }
+    items.push(item(c.id, c.title));
+  }
+  L.replaceChildren(...items);
+}
+async function loadChats() {
+  if (DEMO) { drawSide(); return; }
+  try {
+    const d = await (await fetch("/api/chats", { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" })).json();
+    chats = d.chats || [];
+    if (current && current !== "new" && !chats.some((c) => c.id === current)) select("");  // ほかの画面で消された
+  } catch (e) { /* 前の Ray：声と共有だけ */ }
+  drawSide(); drawHead();
+}
+function openSide(on) { $("shell").classList.toggle("open", on); }
+$("menu").addEventListener("click", () => openSide(true));
+$("closeSide").addEventListener("click", () => openSide(false));
+$("scrim").addEventListener("click", () => openSide(false));
+$("newChat").addEventListener("click", () => { select("new"); $("ask").focus(); });
+function select(id) {
+  current = id; localStorage.setItem("raychat.chat", id);
+  pending = null; resetLog(); drawHead(); drawSide(); openSide(false);
+  if (!id) { logLast = 0; logBoot = ""; pollLog(); }
+  else if (id === "new") drawEmpty();
+  else loadThread();
+  drawStatus();
+}
+let loading = 0;
+async function loadThread() {
+  const id = current;
+  if (!id || id === "new") return;
+  const n = ++loading;
+  let d;
+  if (DEMO) d = DEMO_THREADS[id];
+  else {
+    try {
+      const r = await fetch(`/api/chats/${id}`, { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" });
+      if (r.status === 404) { toast("そのチャットは消されています"); select(""); loadChats(); return; }
+      d = await r.json();
+    } catch (e) { state = "down"; drawStatus(); return; }
+  }
+  if (n !== loading || current !== id || !d) return;
+  renderThread(d);
+  if (state === "down") { state = "idle"; drawStatus(); }
+}
+function renderThread(d) {
+  const end = atEnd() || !rows;
+  const keep = pending && (d.messages || []).length <= pendingBase ? pending : null;  // 送った頼みが、まだ残っていない
+  resetLog();
+  const L = $("log");
+  let day = "";
+  for (const m of d.messages || []) {
+    if (m.date && m.date !== day) {
+      day = m.date;
+      const h = document.createElement("div"); h.className = "day"; h.textContent = day; L.append(h);
+    }
+    if (m.role === "you") {
+      const s = showText(m.text);
+      L.append(row("you", s.text, m.at, s));
+    } else {
+      const r = row("ray", tidy(m.text || ""), m.at);
+      decorate(r, m.by, m.note);
+      L.append(r);
+    }
+    rows++;
+  }
+  pending = keep;
+  if (pending) L.append(pending);
+  if (!rows && !pending) drawEmpty();
+  if (d.title && chats.some((c) => c.id === d.id)) { chats.find((c) => c.id === d.id).title = d.title; drawSide(); drawHead(); }
+  drawTyping(); drawConfirm();
+  if (end) toEnd();
+}
+
+/* 名前を変える・消す（ダイアログ） */
+function dialog({ title, msg, input, yes, danger }) {
+  const g = $("dlg");
+  $("dlgTitle").textContent = title; $("dlgMsg").textContent = msg;
+  $("dlgInput").hidden = input === undefined; $("dlgInput").value = input || "";
+  $("dlgYes").textContent = yes; $("dlgYes").className = `btn ${danger ? "danger" : "primary"}`;
+  g.returnValue = "";
+  g.showModal();
+  (input === undefined ? $("dlgNo") : $("dlgInput")).focus();  // まちがえて Enter を押しても、消えないように
+  return new Promise((resolve) => g.addEventListener("close", () => resolve(g.returnValue === "yes" ? $("dlgInput").value.trim() || true : false), { once: true }));
+}
+async function renameChat(id) {
+  const title = await dialog({ title: "名前を変える", msg: "一覧に出る名前です。", input: titleOf(id), yes: "変える" });
+  if (!title || title === true) return;
+  if (DEMO) { DEMO_THREADS[id].title = title; chats.find((c) => c.id === id).title = title; drawSide(); drawHead(); return; }
+  const ok = await post(`/api/chats/${id}/rename`, { title }).catch(() => false);
+  if (!ok) { toast("名前を変えられませんでした", true); return; }
+  chats.find((c) => c.id === id).title = title; drawSide(); drawHead(); toast("名前を変えました");
+}
+async function deleteChat(id) {
+  const ok = await dialog({ title: "このチャットを消しますか？", msg: `「${titleOf(id)}」のやり取りと、話の続きが消えます。Cmd に残した記録（Data/ray）と、声の Ray の会話は残ります。`, yes: "消す", danger: true });
+  if (!ok) return;
+  if (!DEMO && !(await post(`/api/chats/${id}/delete`).catch(() => false))) { toast("消せませんでした", true); return; }
+  chats = chats.filter((c) => c.id !== id);
+  if (current === id) select(""); else drawSide();
+  toast("チャットを消しました");
+}
+
 /* ---------- Ray とのやり取り ---------- */
 async function post(path, body) {
   const r = await fetch(path, { method: "POST", credentials: "same-origin",
@@ -429,12 +663,12 @@ async function post(path, body) {
 }
 let logLast = 0, logBoot = "", polling = false;
 async function pollLog() {
-  if (polling || DEMO) return;
+  if (polling || DEMO || current) return;  // チャットでは、そのチャットの中身を読む（loadThread）
   polling = true;
   try {
     let d = await (await fetch(`/api/log?after=${logLast}`, { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" })).json();
     if (logBoot && d.boot !== logBoot) {  // Ray が起動し直した：番号が変わるので、はじめから読む
-      $("log").replaceChildren(); rows = 0; lastKind = ""; lastRay = null; answerRow = null; typing = null; confirmRow = null;
+      resetLog();
       d = await (await fetch("/api/log?after=0", { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" })).json();
     }
     logBoot = d.boot; logLast = d.last;
@@ -450,9 +684,13 @@ function listen() {
   const es = new EventSource("/events", { withCredentials: true });
   es.onmessage = (e) => {
     let d; try { d = JSON.parse(e.data); } catch (x) { return; }
-    if (d.state !== state || d.text !== stateText) {
-      state = d.state || "idle"; stateText = d.text || "";
-      drawStatus(); pollLog();  // 状態が変わったら、会話もすぐ読む
+    const thread = d.thread || "";
+    if (d.chats && d.chats !== chatsStamp) { chatsStamp = d.chats; loadChats(); if (current && current !== "new") loadThread(); }
+    if (d.state !== state || d.text !== stateText || thread !== hubThread) {
+      const was = state;
+      state = d.state || "idle"; stateText = d.text || ""; hubThread = thread;
+      drawStatus(); drawSide(); pollLog();  // 状態が変わったら、会話もすぐ読む
+      if (current && current !== "new" && state !== was) loadThread();
     }
   };
   es.onerror = () => { state = "down"; drawStatus(); };
@@ -509,15 +747,27 @@ function showPending(text, image) {
   pending?.remove();
   clearEmpty();
   pending = row("you", text, "", { image });
+  pendingBase = rows;  // チャットでは、残ったやり取りがこれより増えたら、この仮の吹き出しを消す
   pending.classList.add("pending");
   $("log").append(pending); lastRay = null; lastKind = "you";
   drawTyping(); toEnd();
 }
 async function ask(text) {
   if (DEMO) return demoAsk(text);
-  const ok = await post("/api/ask", { text, chat: true, quiet: !voiceOn, pick }).catch(() => false);
+  let thread = current;
+  if (thread === "new") {  // 新しいチャットは、最初に送ったときに作る（空のチャットを残さない）
+    try {
+      const r = await fetch("/api/chats", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Ray": "1" }, body: "{}" });
+      if (!r.ok) throw new Error();
+      thread = (await r.json()).id;
+      current = thread; localStorage.setItem("raychat.chat", current);
+      chats.unshift({ id: thread, title: showText(text).text.slice(0, 40), updated: Date.now() / 1000 }); drawSide();
+    } catch (e) { pending?.remove(); pending = null; drawTyping(); toast("チャットを作れませんでした。Ray が動いているか確かめてください", true); return; }
+  }
+  askedIn = current;
+  const ok = await post("/api/ask", { text, chat: true, quiet: !voiceOn, pick, thread }).catch(() => false);
   if (!ok) { pending?.remove(); pending = null; drawTyping(); toast("送れませんでした。Ray が動いているか確かめてください", true); }
-  setTimeout(pollLog, 300);
+  setTimeout(() => (current ? loadThread() : pollLog()), 300);
 }
 async function send(raw) {
   let text = String(raw || "").trim();
@@ -555,7 +805,18 @@ async function send(raw) {
 /* ---------- 見本（Ray の外で開いたとき。画面の確かめ用） ---------- */
 let demoTimer = 0, demoN = 0;
 const now = () => new Date().toTimeString().slice(0, 8);
+const DEMO_THREADS = {
+  a1b2c3d4e5f60718: { id: "a1b2c3d4e5f60718", title: "旅行の持ち物", messages: [
+    { role: "you", text: "2泊3日の旅行の持ち物を教えて", at: "08:10:02", date: "2026-12-05" },
+    { role: "ray", text: "2泊3日なら、次のものがあれば安心です。\n- 着替え2日分と下着\n- 充電器とモバイルバッテリー\n- 常備薬と保険証\n- 折りたたみ傘", by: "groq", at: "08:10:04", date: "2026-12-05" },
+  ] },
+  b1b2c3d4e5f60718: { id: "b1b2c3d4e5f60718", title: "応用情報の勉強のしかた", messages: [
+    { role: "you", text: "応用情報の午後の勉強のしかたは？", at: "21:02:11", date: "2026-12-04" },
+    { role: "ray", text: "午後は、選ぶ分野を先に決めて、過去問を時間を計って解くのがいちばんの近道です。", by: "gemini", at: "21:02:15", date: "2026-12-04" },
+  ] },
+};
 function demoAsk(text) {
+  if (current) return demoThreadAsk(text);
   state = "thinking"; drawStatus();
   clearTimeout(demoTimer);
   demoTimer = setTimeout(() => {
@@ -570,11 +831,31 @@ function demoAsk(text) {
     next();
   }, 900);
 }
+function demoThreadAsk(text) {
+  if (current === "new") {
+    const id = Math.random().toString(16).slice(2, 10).padEnd(16, "0");
+    DEMO_THREADS[id] = { id, title: showText(text).text.slice(0, 40), messages: [] };
+    chats.unshift({ id, title: DEMO_THREADS[id].title, updated: Date.now() / 1000 });
+    current = id; drawSide(); drawHead();
+  }
+  const t = DEMO_THREADS[current], at = now(), date = new Date().toISOString().slice(0, 10);
+  hubThread = current; state = "thinking"; drawStatus(); drawSide();
+  clearTimeout(demoTimer);
+  demoTimer = setTimeout(() => {
+    t.messages.push({ role: "you", text, at, date });
+    t.messages.push({ role: "ray", text: "これは見本の返事です。\n- このチャットの中だけで、話が続きます", by: pick === "auto" ? "groq" : pick, at: now(), date });
+    hubThread = ""; state = "idle"; drawStatus(); drawSide(); renderThread(t);
+  }, 900);
+}
 function demoStop() { clearTimeout(demoTimer); pending?.remove(); pending = null; state = "idle"; drawStatus(); toast("止めました"); }
 function demoStart() {
   $("toRay").hidden = true;
-  $("foot").textContent = "見本で動いています。Ray の /chat で開くと、Ray とつながります";
-  if (new URLSearchParams(location.search).has("empty")) { drawEmpty(); return; }
+  chats = Object.values(DEMO_THREADS).map((t, i) => ({ id: t.id, title: t.title, updated: Date.now() / 1000 - i * 86400 }));
+  const q = new URLSearchParams(location.search);
+  if (q.has("chat")) { current = q.get("chat") === "new" ? "new" : Object.keys(DEMO_THREADS)[0]; }
+  drawSide(); drawHead();
+  if (current) { select(current); return; }
+  if (q.has("empty")) { drawEmpty(); return; }
   addItems([
     { kind: "you", text: "今日の予定は？", at: "09:12:03" },
     { kind: "ray", text: "今日は2件です。", at: "09:12:05" },
@@ -590,11 +871,25 @@ function demoStart() {
   ]);
 }
 
+/* ---------- ホーム画面のアプリ（PWA） ---------- */
+// Ray の中で開いたときだけ。つながらないときも、前に開いた画面が出る（sw.js）
+if (!DEMO && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("/chat-sw.js", { scope: "/chat" }).catch(() => {});
+}
+// アプリに戻ってきたら、すぐ会話を読み直す（iPhone は裏にいる間、つながりを切る）
+window.addEventListener("pageshow", () => refresh());
+window.addEventListener("online", () => refresh());
+
+const refresh = () => { if (DEMO) return; if (current && current !== "new") loadThread(); else pollLog(); };
 drawStatus();
 loadBrains();
-if (DEMO) demoStart();
-else { pollLog(); listen(); setInterval(() => { if (!document.hidden) pollLog(); }, 4000); }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLog(); });
+if (DEMO) { current = ""; demoStart(); }
+else {
+  drawHead(); drawSide(); loadChats();
+  select(current);
+  listen(); setInterval(() => { if (!document.hidden) { refresh(); } }, 4000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); loadChats(); } });
 </script>
 </body>
 </html>

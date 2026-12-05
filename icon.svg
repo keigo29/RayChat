@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="world" cx="0" cy="0" r="1" gradientTransform="translate(0 0) scale(380 300)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3fdbed" stop-opacity=".22"/><stop offset="1" stop-color="#3fdbed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gloss" cx="0" cy="0" r="1" gradientTransform="translate(180 120) scale(330 300)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#f3f4f5"/>
+  <rect width="512" height="512" fill="url(#world)"/>
+  <!-- 吹き出し（Lucide message-circle の形を大きくした） -->
+  <path d="M256 92c-97 0-172 69-172 154 0 36 13 69 36 95l-20 79 86-34c22 9 46 14 70 14 97 0 172-69 172-154S353 92 256 92z" fill="#181818"/>
+  <path d="M256 92c-97 0-172 69-172 154 0 36 13 69 36 95l-20 79 86-34c22 9 46 14 70 14 97 0 172-69 172-154S353 92 256 92z" fill="url(#gloss)"/>
+  <path d="M256 92c-97 0-172 69-172 154 0 36 13 69 36 95l-20 79 86-34c22 9 46 14 70 14 97 0 172-69 172-154S353 92 256 92z" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
+  <!-- 字は CP Mono（CPMono_v07 Plain）。声の Ray の画面と同じ。make-icons.py が Mac の CP Mono で PNG にする -->
+  <text x="256" y="278" text-anchor="middle" font-family="'CP Mono', ui-monospace, Menlo, monospace" font-size="92" font-weight="400" letter-spacing="4" fill="#fff">Ray</text>
+</svg>
