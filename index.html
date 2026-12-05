@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Ray チャット</title>
+<style>
+/* Workstation の型（Cmd の Design/Workstation の型.md）をそのまま使う */
+:root {
+  --g0: #ffffff; --g100: #f3f4f5; --g200: #ebecef; --g300: #d6d9dd; --g350: #b1b8c2;
+  --g400: #9ba3ae; --g500: #717680; --g900: #181818;
+  --bg: var(--g100); --card: var(--g0); --soft: var(--g100);
+  --text: var(--g900); --sub: var(--g500); --line: var(--g200);
+  --accent: var(--g900); --accent-text: #fff;
+  --world: #3fdbed; --glow2: color-mix(in srgb, var(--g300) 30%, transparent);
+  --focus: #ff5a00;
+  --ok: #00c230; --ok-soft: #e6f9ec; --ok-text: #009b26;
+  --warn: #cc8b00; --warn-soft: #fff6e6;
+  --danger: #f2280d; --danger-soft: #fee9e7;
+  --shadow-sm: 0 1px 2px rgba(24,24,24,.03);
+  --shadow: 0 1px 3px rgba(24,24,24,.04);
+  --shadow-lg: 0 8px 24px rgba(24,24,24,.10);
+  --gloss: radial-gradient(111% 112% at 23% 0%, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 100%);
+  --gloss-line: inset 0 0 0 1px rgba(255,255,255,.3);
+  --r: 24px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0b0c; --card: #181818; --soft: #222326;
+  --text: #f3f4f5; --sub: #9ba3ae; --line: #2a2c30;
+  --accent: #f3f4f5; --accent-text: #181818; --glow2: rgba(255,255,255,.025);
+  --ok-soft: rgba(0,194,48,.14); --ok-text: #33d167;
+  --warn: #ffc966; --warn-soft: rgba(255,174,0,.14);
+  --danger: #f97b6f; --danger-soft: rgba(242,40,13,.16);
+  --shadow-sm: 0 0 #0000; --shadow: 0 0 #0000; --shadow-lg: 0 8px 24px rgba(0,0,0,.5);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0b0b0c; --card: #181818; --soft: #222326;
+  --text: #f3f4f5; --sub: #9ba3ae; --line: #2a2c30;
+  --accent: #f3f4f5; --accent-text: #181818; --glow2: rgba(255,255,255,.025);
+  --ok-soft: rgba(0,194,48,.14); --ok-text: #33d167;
+  --warn: #ffc966; --warn-soft: rgba(255,174,0,.14);
+  --danger: #f97b6f; --danger-soft: rgba(242,40,13,.16);
+  --shadow-sm: 0 0 #0000; --shadow: 0 0 #0000; --shadow-lg: 0 8px 24px rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  color: var(--text); font-size: 14px; letter-spacing: -.005em; line-height: 1.45;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(600px 420px at 0% 0%, color-mix(in srgb, var(--world) 12%, transparent), transparent 70%),
+    radial-gradient(600px 500px at 100% 100%, var(--glow2), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 画面の形：上の見出し・会話・下の入力 */
+.app { height: 100dvh; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
+header { display: flex; align-items: flex-end; gap: 8px; }
+header .ttl { flex: 1; min-width: 0; }
+.eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; color: var(--sub); }
+h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; }
+
+.iconBtn { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: var(--card); color: var(--text); box-shadow: var(--shadow-sm); cursor: pointer; text-decoration: none;
+  transition: background .15s, color .15s; }
+.iconBtn:active { transform: scale(.94); }
+.iconBtn.on { background: var(--accent); background-image: var(--gloss); box-shadow: var(--gloss-line); color: var(--accent-text); }
+.iconBtn[hidden] { display: none; }
+@media (min-width: 761px) { .iconBtn { width: 30px; height: 30px; } .iconBtn svg.i { width: 16px; height: 16px; } }
+
+/* いまの状態：色だけでなく、アイコンと文字でも出す */
+.status { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--sub); min-height: 18px; }
+.status svg.i { width: 14px; height: 14px; }
+.status.busy svg.i { animation: spin 1.2s linear infinite; }
+.status.confirm { color: var(--warn); }
+.status.down { color: var(--danger); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 会話 */
+.log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  padding: 4px 2px 8px; overscroll-behavior: contain; }
+.row { display: flex; flex-direction: column; max-width: 84%; gap: 2px; }
+.row.you { align-self: flex-end; align-items: flex-end; }
+.row.ray { align-self: flex-start; align-items: flex-start; }
+.bubble { padding: 10px 14px; border-radius: 18px; font-size: 14px; font-weight: 500; white-space: pre-wrap;
+  overflow-wrap: anywhere; }
+.you .bubble { background: var(--accent); background-image: var(--gloss); box-shadow: var(--gloss-line); color: var(--accent-text);
+  border-bottom-right-radius: 6px; }
+.ray .bubble { background: var(--card); box-shadow: var(--shadow); border-bottom-left-radius: 6px; }
+.you.pending .bubble { opacity: .6; }
+.meta { font-size: 11px; font-weight: 500; color: var(--sub); padding: 0 6px; display: flex; gap: 4px; align-items: center; }
+.meta svg.i { width: 13px; height: 13px; }
+.note { align-self: center; max-width: 92%; display: flex; gap: 6px; align-items: center; padding: 6px 12px;
+  border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--sub); }
+.note svg.i { width: 13px; height: 13px; }
+.note.warn { background: var(--danger-soft); color: var(--danger); }
+.typing { display: flex; gap: 4px; padding: 14px; }
+.typing b { width: 6px; height: 6px; border-radius: 50%; background: var(--sub); animation: dot 1.2s infinite ease-in-out; }
+.typing b:nth-child(2) { animation-delay: .15s; } .typing b:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+.empty { margin: auto; text-align: center; display: grid; justify-items: center; gap: 8px; padding: 24px 16px; color: var(--sub); }
+.empty svg.i { width: 36px; height: 36px; }
+.empty b { font-size: 15px; font-weight: 700; color: var(--text); }
+.empty p { margin: 0; font-size: 12px; font-weight: 600; max-width: 300px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.chips.left { justify-content: flex-start; margin-top: 2px; }
+
+.btn { height: 36px; padding: 0 14px; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; background: var(--soft); color: var(--text);
+  transition: background .15s; }
+.btn:active { transform: scale(.97); }
+.btn.white { background: var(--card); box-shadow: var(--shadow-sm); }
+.btn svg.i { width: 15px; height: 15px; }
+
+/* 下の入力 */
+.composer { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+.attached { display: flex; align-items: center; gap: 8px; padding: 4px 4px 0; }
+.attached[hidden] { display: none; }
+.attached img { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; }
+.attached span { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.line { display: flex; align-items: flex-end; gap: 6px; }
+.line .iconBtn { width: 44px; height: 44px; box-shadow: none; background: var(--soft); }
+textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: 16px; line-height: 1.45; padding: 11px 6px; max-height: 160px; }
+textarea::placeholder { color: var(--sub); }
+.send { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--accent); background-image: var(--gloss); box-shadow: var(--gloss-line); color: var(--accent-text); }
+.send:active { transform: scale(.94); }
+.send:disabled { opacity: .35; cursor: default; }
+.send.stop { background: var(--danger-soft); background-image: none; box-shadow: none; color: var(--danger); }
+.foot { font-size: 11px; font-weight: 500; color: var(--sub); text-align: center; }
+@media (min-width: 761px) { textarea { font-size: 14px; } }
+
+#toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); opacity: 0;
+  padding: 10px 16px; border-radius: 18px; background: var(--g900); background-image: var(--gloss); color: #fff;
+  font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg); transition: opacity .2s, transform .2s; pointer-events: none; max-width: 90vw; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.warn { background: var(--danger); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="ttl">
+      <div class="eyebrow">RAY</div>
+      <h1>チャット</h1>
+    </div>
+    <button type="button" class="iconBtn" id="voice" title="声でも答える：切" aria-label="声でも答える：切" aria-pressed="false" hidden></button>
+    <a class="iconBtn" id="toRay" href="/" title="声の Ray をひらく" aria-label="声の Ray をひらく"></a>
+  </header>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <main class="log" id="log" role="log" aria-live="polite" aria-label="Ray との会話"></main>
+  <form class="composer" id="form" autocomplete="off">
+    <div class="attached" id="attached" hidden>
+      <img id="thumb" alt="">
+      <span id="attname"></span>
+      <button type="button" class="iconBtn" id="unattach" title="画像を外す" aria-label="画像を外す"></button>
+    </div>
+    <div class="line">
+      <button type="button" class="iconBtn" id="attach" title="画像をつける" aria-label="画像をつける"></button>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <textarea id="ask" rows="1" placeholder="Ray に書いて頼む" aria-label="Ray に書いて頼む" enterkeyhint="send"></textarea>
+      <button type="submit" class="send" id="send" title="送る" aria-label="送る" disabled></button>
+    </div>
+  </form>
+  <div class="foot" id="foot">声の Ray と同じ話の続きになります</div>
+</div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+/* Lucide のアイコン（アプリに入れておき、ネットから読まない） */
+const ICON = {
+  "arrow-up": '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  square: '<rect width="14" height="14" x="5" y="5" rx="2"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  "audio-lines": '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+  "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  "volume-x": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+  "message-circle": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  "triangle-alert": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  loader: '<path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>',
+  "circle-help": '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  "wifi-off": '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+  "thumbs-up": '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+  "thumbs-down": '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+};
+function icon(name) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = ICON[name] || "";
+  return s;
+}
+const $ = (id) => document.getElementById(id);
+for (const [id, name] of [["toRay", "audio-lines"], ["attach", "plus"], ["unattach", "x"], ["send", "arrow-up"]]) $(id).append(icon(name));
+
+const REMOTE = !!window.RAY_REMOTE;  // サーバーの Ray（iPhone から）
+const DEMO = !window.RAY_BOOT || new URLSearchParams(location.search).has("demo");  // Ray の外で開いた：見本で動かす
+const SUGGEST = ["今日の予定は？", "やることを見せて", "明日の天気は？", "Inbox に牛乳を買うを追加して"];
+
+/* ---------- 声でも答える（机の Ray だけ。iPhone のサーバーの Ray では、声は声の画面が鳴らす） ---------- */
+let voiceOn = !REMOTE && localStorage.getItem("raychat.voice") === "1";
+function drawVoice() {
+  const b = $("voice"), label = `声でも答える：${voiceOn ? "入" : "切"}`;
+  b.hidden = REMOTE;
+  b.classList.toggle("on", voiceOn);
+  b.title = label; b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", String(voiceOn));
+  b.replaceChildren(icon(voiceOn ? "volume-2" : "volume-x"));
+}
+$("voice").addEventListener("click", () => {
+  voiceOn = !voiceOn; localStorage.setItem("raychat.voice", voiceOn ? "1" : "0"); drawVoice();
+  toast(voiceOn ? "Ray が声でも答えるようにしました" : "Ray が文字だけで答えるようにしました");
+});
+drawVoice();
+
+/* ---------- お知らせ ---------- */
+let toastTimer = 0;
+function toast(text, warn) {
+  const t = $("toast");
+  t.textContent = text; t.classList.toggle("warn", !!warn); t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ---------- 状態（声の Ray と同じ状態を、アイコンと文字で） ---------- */
+const STATES = {
+  idle: ["circle-check", "待っています"], listening: ["mic", "聞いています"], thinking: ["loader", "考えています"],
+  speaking: ["volume-2", "答えています"], confirm: ["circle-help", "確認を待っています"], down: ["wifi-off", "Ray につながりません。Ray が動いているか確かめてください"],
+};
+let state = "idle", stateText = "";
+function drawStatus() {
+  const [name, label] = STATES[state] || STATES.idle;
+  const s = $("status");
+  s.className = "status" + (state === "thinking" ? " busy" : "") + (state === "confirm" ? " confirm" : "") + (state === "down" ? " down" : "");
+  const span = document.createElement("span");
+  span.textContent = state === "speaking" && voiceOn ? "話しています" : label;
+  s.replaceChildren(icon(name), span);
+  const busy = state === "thinking" || state === "speaking" || state === "listening";
+  const send = $("send");
+  send.classList.toggle("stop", busy && !hasInput());
+  send.replaceChildren(icon(busy && !hasInput() ? "square" : "arrow-up"));
+  const t = busy && !hasInput() ? "止める" : "送る";
+  send.title = t; send.setAttribute("aria-label", t);
+  send.disabled = state === "down" || (!busy && !hasInput());
+  drawTyping();
+  drawConfirm();
+}
+
+/* ---------- 会話 ---------- */
+let rows = 0, lastKind = "", lastRay = null, pending = null, typing = null, confirmRow = null;
+const atEnd = () => { const L = $("log"); return L.scrollHeight - L.scrollTop - L.clientHeight < 80; };
+const toEnd = () => { const L = $("log"); L.scrollTop = L.scrollHeight; };
+
+function showText(text) {  // 画像や現在地をつけた頼みは、送った文を読みやすく戻す
+  const img = /^添付画像を確認して、質問に答えてください。画像の場所：.*?。質問：([\s\S]*)$/.exec(text);
+  if (img) return { text: img[1], image: true };
+  return { text: text.replace(/（現在地はおよそ緯度[-\d.]+、経度[-\d.]+）$/, "（現在地つき）"), image: false };
+}
+function row(kind, text, at, extra) {
+  const r = document.createElement("div");
+  r.className = `row ${kind}`;
+  const b = document.createElement("div");
+  b.className = "bubble"; b.textContent = text;
+  const m = document.createElement("div");
+  m.className = "meta";
+  if (extra?.image) { m.append(icon("image")); }
+  if (at) { const t = document.createElement("span"); t.textContent = at.slice(0, 5); m.append(t); }
+  r.append(b, m);
+  return r;
+}
+function note(kind, text, at) {
+  const n = document.createElement("div");
+  n.className = `note ${kind === "warn" ? "warn" : ""}`;
+  const s = document.createElement("span");
+  s.textContent = (at ? `${at.slice(0, 5)}  ` : "") + text;
+  n.append(icon(kind === "warn" ? "triangle-alert" : "bell"), s);
+  return n;
+}
+function clearEmpty() { $("log").querySelector(".empty")?.remove(); }
+function drawEmpty() {
+  if (rows || pending) return;
+  const e = document.createElement("div");
+  e.className = "empty";
+  const b = document.createElement("b"), p = document.createElement("p"), c = document.createElement("div");
+  b.textContent = "まだ今日の会話はありません";
+  p.textContent = "下に書いて、Ray に頼めます。声で話した分も、ここに出ます。";
+  c.className = "chips";
+  for (const s of SUGGEST) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "btn white"; btn.textContent = s;
+    btn.addEventListener("click", () => send(s));
+    c.append(btn);
+  }
+  e.append(icon("message-circle"), b, p, c);
+  $("log").append(e);
+}
+function addItems(items) {
+  const end = atEnd() || !rows;
+  const L = $("log");
+  for (const i of items) {
+    if (i.kind === "info") continue;  // Ray の中の動き（どの頭が答えたかなど）は、チャットには出さない
+    clearEmpty();
+    if (i.kind === "ray") {
+      if (lastKind === "ray" && lastRay) {  // 1文ずつ届くので、続きは同じ吹き出しに足す
+        lastRay.querySelector(".bubble").textContent += i.text;
+      } else {
+        lastRay = row("ray", i.text, i.at);
+        L.insertBefore(lastRay, typing && typing.parentNode === L ? typing : null);
+      }
+    } else if (i.kind === "you") {
+      if (pending) { pending.remove(); pending = null; }
+      const s = showText(i.text);
+      L.insertBefore(row("you", s.text, i.at, s), typing && typing.parentNode === L ? typing : null);
+      lastRay = null;
+    } else {
+      L.insertBefore(note(i.kind, i.text, i.at), typing && typing.parentNode === L ? typing : null);
+      lastRay = null;
+    }
+    lastKind = i.kind; rows++;
+  }
+  while (L.children.length > 300) L.firstChild.remove();
+  drawTyping();
+  if (end) toEnd();
+}
+function drawTyping() {
+  const want = state === "thinking" || (pending && state !== "speaking");
+  if (want && !typing) {
+    typing = document.createElement("div");
+    typing.className = "row ray";
+    typing.setAttribute("aria-label", "Ray が考えています");
+    const b = document.createElement("div");
+    b.className = "bubble typing"; b.innerHTML = "<b></b><b></b><b></b>";
+    typing.append(b);
+  }
+  if (want) { clearEmpty(); const end = atEnd(); $("log").append(typing); if (end) toEnd(); }
+  else if (typing) { typing.remove(); }
+}
+function drawConfirm() {  // 「〜しますか？」への答えを、押して返せるようにする
+  if (state !== "confirm") { confirmRow?.remove(); confirmRow = null; return; }
+  if (confirmRow) return;
+  confirmRow = document.createElement("div");
+  confirmRow.className = "chips left";
+  for (const [text, name] of [["はい", "thumbs-up"], ["いいえ", "thumbs-down"]]) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn white"; b.append(icon(name), text);
+    b.addEventListener("click", () => send(text));
+    confirmRow.append(b);
+  }
+  $("log").append(confirmRow); toEnd();
+}
+
+/* ---------- Ray とのやり取り ---------- */
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-Ray": "1" }, body: JSON.stringify(body || {}) });
+  return r.ok;
+}
+let logLast = 0, logBoot = "", polling = false;
+async function pollLog() {
+  if (polling || DEMO) return;
+  polling = true;
+  try {
+    let d = await (await fetch(`/api/log?after=${logLast}`, { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" })).json();
+    if (logBoot && d.boot !== logBoot) {  // Ray が起動し直した：番号が変わるので、はじめから読む
+      $("log").replaceChildren(); rows = 0; lastKind = ""; lastRay = null; typing = null; confirmRow = null;
+      d = await (await fetch("/api/log?after=0", { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" })).json();
+    }
+    logBoot = d.boot; logLast = d.last;
+    addItems(d.items || []);
+    drawEmpty();
+    if (state === "down") { state = "idle"; drawStatus(); }
+  } catch (e) {
+    state = "down"; drawStatus();
+  } finally { polling = false; }
+}
+function listen() {
+  if (DEMO) return;
+  const es = new EventSource("/events", { withCredentials: true });
+  es.onmessage = (e) => {
+    let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+    if (d.state !== state || d.text !== stateText) {
+      state = d.state || "idle"; stateText = d.text || "";
+      drawStatus(); pollLog();  // 状態が変わったら、会話もすぐ読む
+    }
+  };
+  es.onerror = () => { state = "down"; drawStatus(); };
+}
+
+let attached = null;
+function attach(file) {
+  attached = file;
+  $("attached").hidden = !file;
+  if (file) {
+    $("thumb").src = URL.createObjectURL(file);
+    $("attname").textContent = file.name || "画像";
+  }
+  drawStatus();
+}
+$("attach").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", () => {
+  const f = $("file").files[0];
+  $("file").value = "";
+  if (!f) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast("画像は PNG・JPEG・WebP にしてください", true); return; }
+  if (f.size > 8 * 1024 * 1024) { toast("画像は 8MB 以下にしてください", true); return; }
+  attach(f);
+});
+$("unattach").addEventListener("click", () => attach(null));
+document.addEventListener("dragover", (e) => e.preventDefault());
+document.addEventListener("drop", (e) => {
+  e.preventDefault();
+  const f = [...e.dataTransfer.files].find((x) => /^image\/(png|jpeg|webp)$/.test(x.type));
+  if (f) attach(f); else toast("画像は PNG・JPEG・WebP にしてください", true);
+});
+
+const hasInput = () => !!($("ask").value.trim() || attached);
+function grow() { const t = $("ask"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; drawStatus(); }
+$("ask").addEventListener("input", grow);
+$("ask").addEventListener("keydown", (e) => {
+  // Enter で送る（Shift+Enter は改行）。日本語の変換中の Enter では送らない
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && matchMedia("(hover: hover)").matches) {
+    e.preventDefault(); $("form").requestSubmit();
+  }
+});
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const busy = state === "thinking" || state === "speaking" || state === "listening";
+  if (!hasInput() && busy) { stop(); return; }
+  send($("ask").value);
+});
+async function stop() {
+  if (DEMO) { demoStop(); return; }
+  try { await post("/api/stop"); toast("止めました"); } catch (e) { toast("止められませんでした。Ray が動いているか確かめてください", true); }
+}
+
+function showPending(text, image) {
+  pending?.remove();
+  clearEmpty();
+  pending = row("you", text, "", { image });
+  pending.classList.add("pending");
+  $("log").append(pending); lastRay = null; lastKind = "you";
+  drawTyping(); toEnd();
+}
+async function ask(text) {
+  if (DEMO) return demoAsk(text);
+  const ok = await post("/api/ask", { text, quiet: !voiceOn }).catch(() => false);
+  if (!ok) { pending?.remove(); pending = null; drawTyping(); toast("送れませんでした。Ray が動いているか確かめてください", true); }
+  setTimeout(pollLog, 300);
+}
+async function send(raw) {
+  let text = String(raw || "").trim();
+  const file = attached;
+  if (!text && !file) return;
+  $("ask").value = ""; grow();
+  if (file) {
+    attach(null);
+    if (!text) text = "この画像を説明してください";
+    showPending(text, true);
+    if (DEMO) return demoAsk(text);
+    try {
+      const data = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
+      const up = await fetch("/api/image", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Ray": "1" }, body: JSON.stringify({ data }) });
+      if (!up.ok) throw new Error();
+      const { path } = await up.json();
+      return ask(`添付画像を確認して、質問に答えてください。画像の場所：${path}。質問：${text}`);
+    } catch (e) {
+      pending?.remove(); pending = null; drawTyping();
+      toast("画像を送れませんでした。もう一度ためしてください", true); return;
+    }
+  }
+  showPending(text, false);
+  if (/現在地|今いる場所|ここはどこ|ここから近い|近くの/.test(text) && navigator.geolocation) {
+    // 質問の文は外（検索など）や記録に渡るので、およそ1キロまで粗くしてから送る（Ray の側でも粗くする）
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => ask(`${text}（現在地はおよそ緯度${coords.latitude.toFixed(2)}、経度${coords.longitude.toFixed(2)}）`),
+      () => ask(`${text}（位置情報を取得できませんでした。許可と通信環境を確認してください）`),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+    return;
+  }
+  return ask(text);
+}
+
+/* ---------- 見本（Ray の外で開いたとき。画面の確かめ用） ---------- */
+let demoTimer = 0, demoN = 0;
+const now = () => new Date().toTimeString().slice(0, 8);
+function demoAsk(text) {
+  state = "thinking"; drawStatus();
+  clearTimeout(demoTimer);
+  demoTimer = setTimeout(() => {
+    addItems([{ kind: "you", text, at: now() }]);
+    state = "speaking"; drawStatus();
+    const parts = ["これは見本の返事です。", "Ray の中で開くと、声の Ray と同じ頭が答えます。"];
+    let k = 0;
+    const next = () => {
+      if (k < parts.length) { addItems([{ kind: "ray", text: parts[k++], at: now() }]); demoTimer = setTimeout(next, 500); }
+      else { state = "idle"; drawStatus(); }
+    };
+    next();
+  }, 900);
+}
+function demoStop() { clearTimeout(demoTimer); pending?.remove(); pending = null; state = "idle"; drawStatus(); toast("止めました"); }
+function demoStart() {
+  $("toRay").hidden = true;
+  $("foot").textContent = "見本で動いています。Ray の /chat で開くと、Ray とつながります";
+  if (new URLSearchParams(location.search).has("empty")) { drawEmpty(); return; }
+  addItems([
+    { kind: "you", text: "今日の予定は？", at: "09:12:03" },
+    { kind: "ray", text: "今日は2件です。", at: "09:12:05" },
+    { kind: "ray", text: "10時から歯医者、15時から副業の打ち合わせです。", at: "09:12:06" },
+    { kind: "notice", text: "n8n：部屋の温度が28度をこえました", at: "09:40:11" },
+    { kind: "you", text: "Inbox に牛乳を買うを追加して", at: "09:41:20" },
+    { kind: "ray", text: "Inbox に「牛乳を買う」を追加しました。", at: "09:41:21" },
+  ]);
+}
+
+drawStatus();
+if (DEMO) demoStart();
+else { pollLog(); listen(); setInterval(() => { if (!document.hidden) pollLog(); }, 4000); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLog(); });
+</script>
+</body>
+</html>
