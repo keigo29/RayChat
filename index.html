@@ -223,112 +223,237 @@ textarea::placeholder { color: var(--sub); }
   body.typing .tabs { display: none; }  /* 入力中は、キーボードの上に下のタブを出さない */
 }
 
-/* ---------- タブの中身 ---------- */
-.view { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; }
-.view .in { max-width: 980px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+/* ---------- タブの中身：MD Workstation（keigo29/DataStore の app/style.css）の部品と同じ形・同じクラス名 ----------
+   チャットの部品と名前が重なるので、ここでは .view の中だけに効かせる */
+.view { height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+  --ev: #2f6fe4; --ev-soft: color-mix(in srgb, #2f6fe4 13%, var(--card)); --cal-line: color-mix(in srgb, var(--text) 9%, transparent);
+  --mono: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 58%, rgba(0,0,0,.14) 100%); }
+.view > .in { max-width: 980px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 24px; display: flex; flex-direction: column; gap: 12px; }
 .view header { flex-wrap: wrap; }
-.panel { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.panel h3 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-.panel h3 .sub { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--sub); }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.tile { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
-.tile .k { font-size: 12px; font-weight: 600; color: var(--sub); }
-.tile .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile.big .v { font-size: 46px; line-height: 1.1; }
-@media (max-width: 700px) { .tile.big { grid-column: 1 / -1; } .tile.big .v { font-size: 40px; } }
-.tile .s { font-size: 11px; font-weight: 600; color: var(--sub); }
-.navrow { display: flex; align-items: center; gap: 6px; }
-.view .seg { width: fit-content; max-width: 100%; }
-.btn.sm { height: 32px; padding: 0 12px; }
-.muted { color: var(--sub); }
-.num { font-variant-numeric: tabular-nums; }
+.view h1 { letter-spacing: -.03em; line-height: 1.15; }
+.view .btn { height: 44px; padding: 0 18px; font-size: 14px; justify-content: center; white-space: nowrap; }
+.view .btn.small { height: 36px; padding: 0 14px; font-size: 13px; }
+.view .btn.white { background: var(--card); box-shadow: var(--shadow-sm); }
+.view .iconBtn.dark { background: var(--accent); background-image: var(--gloss); box-shadow: var(--gloss-line); color: var(--accent-text); }
+.view .seg { display: inline-flex; width: fit-content; max-width: 100%; padding: 4px; gap: 2px; border-radius: 999px; background: color-mix(in srgb, var(--soft) 85%, var(--text) 5%); }
+.view .seg button { height: 30px; padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--sub); background: none; }
+.view .seg button.on { background: var(--card); background-image: none; color: var(--text); box-shadow: 0 1px 2px rgba(24,24,24,.08); }
+.view .panel { background: var(--card); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.view .panel h3 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.view .panel h3 svg.i { width: 16px; height: 16px; color: var(--sub); }
+.view .panel h3 .right { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--sub); display: flex; align-items: center; gap: 6px; }
+.view .panel * + h3 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.view .noData { color: var(--sub); font-size: 13px; margin: 6px 0; line-height: 1.6; }
+.view .chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--soft); color: var(--sub); }
+.view .chip.ok { background: var(--accent); background-image: var(--gloss); color: var(--accent-text); }
+.view .inp { width: 100%; height: 46px; border: 0; border-radius: 14px; background: var(--soft); color: var(--text); padding: 0 14px; font: inherit; font-size: 16px;
+  -webkit-appearance: none; appearance: none; outline: 0; min-width: 0; }
+.view .inp:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.view .pdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; background: var(--c, var(--sub)); }
 .loadmsg { padding: 40px 0; text-align: center; color: var(--sub); font-size: 12px; font-weight: 600; display: grid; justify-items: center; gap: 8px; }
 .loadmsg svg.i { width: 32px; height: 32px; }
 
-/* カレンダー */
-.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-.cal .dow { font-size: 11px; font-weight: 600; color: var(--sub); text-align: center; padding: 4px 0; }
-.cal .dow.we { color: var(--danger); }
-.cal .cell { min-height: 96px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; text-align: left;
-  padding: 6px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; min-width: 0; transition: background .15s; }
-.cal .cell:hover { background: color-mix(in srgb, var(--text) 4%, var(--card)); }
-.cal .cell.sel { background: var(--soft); }
-.cal .cell.out { visibility: hidden; }
-.cal .d { font-size: 12px; font-weight: 600; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
-.cal .cell.today .d { background: var(--accent); background-image: var(--gloss); color: var(--accent-text); }
-.cal .ev { font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 4px; align-items: center; }
-.cal .ev.done { text-decoration: line-through; color: var(--sub); }
-.cal .more { font-size: 11px; font-weight: 600; color: var(--sub); }
-.cal .dots { display: none; gap: 3px; padding-left: 4px; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--text)); flex: none; }
-.dot.due { --c: var(--warn); } .dot.milestone { --c: var(--focus); }
-@media (max-width: 700px) {
-  .cal .cell { min-height: 52px; align-items: center; padding: 4px 2px; }
-  .cal .ev, .cal .more { display: none; }
-  .cal .dots { display: flex; }
-}
-.agenda { display: flex; flex-direction: column; gap: 2px; }
-.ag { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 14px; background: var(--soft); }
-.ag .t { width: 92px; flex: none; font-size: 12px; font-weight: 600; color: var(--sub); font-variant-numeric: tabular-nums; display: flex; gap: 6px; align-items: center; }
-.ag .n { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.ag.done .n { text-decoration: line-through; color: var(--sub); }
+/* やることの行（Workstation モバイルのタスクの行） */
+.view .gtool { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.view .trow { display: flex; align-items: center; gap: 10px; padding: 7px 0; --c: var(--accent); }
+.view .tchk { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--g300); background: none; padding: 0; color: transparent;
+  display: grid; place-items: center; cursor: pointer; }
+.view .tchk svg.i { width: 15px; height: 15px; stroke-width: 3; }
+.view .tchk.on { border: 0; background: var(--c); background-image: var(--gloss); box-shadow: var(--gloss-line); color: var(--accent-text); }
+.view button.tchk:active { transform: scale(.9); }
+.view span.tchk { cursor: default; }
+.view .trow .ttl { flex: 1; min-width: 0; }
+.view .trow .ttl b { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 14.5px; }
+.view .trow .ttl b, .view .trow .ttl small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view .trow.done .ttl b { color: var(--sub); text-decoration: line-through; text-decoration-color: var(--g350); }
+.view .trow .ttl small { color: var(--sub); font-size: 12px; display: flex; align-items: center; gap: 5px; margin-top: 1px; letter-spacing: 0; }
+.view .trow .ttl small svg.i { width: 12px; height: 12px; }
+.view .trow .ttl small .pdot { width: 7px; height: 7px; }
+.view .trow .ttl em { font-style: normal; font-weight: 700; font-size: 11px; padding: 0 7px; border-radius: 999px; line-height: 18px; }
+.view .trow .ttl em.bad { color: var(--danger); background: var(--danger-soft); }
+.view .hb-sep { font-size: 11px; font-weight: 700; color: var(--sub); margin: 10px 4px 2px; }
+.view .addRow { display: flex; gap: 8px; align-items: center; }
+.view .addRow .inp { height: 42px; font-size: 15px; }
+.view .addRow .inp[type=date] { flex: 0 0 150px; font-variant-numeric: tabular-nums; }
+.view .addRow .iconBtn { width: 42px; height: 42px; }
+@media (max-width: 700px) { .view .addRow .inp[type=date] { flex-basis: 128px; } }
+.view .moreBtn { margin-top: 6px; }
+/* プロジェクトの進み（ガントの .pbar と同じ細い棒） */
+.view .pj { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 8px 0; }
+.view .pj + .pj { border-top: 1px solid var(--line); }
+.view .pj b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view .pj small { font-size: 12px; font-weight: 600; color: var(--sub); font-variant-numeric: tabular-nums; }
+.view .pbar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--c) 22%, var(--card)); overflow: hidden; }
+.view .pbar i { display: block; height: 100%; border-radius: 99px; background: var(--c); }
 
-/* やること */
-.addrow { display: flex; gap: 8px; flex-wrap: wrap; }
-.inp { height: 46px; border-radius: 14px; border: 0; background: var(--soft); color: var(--text); padding: 0 14px; font: inherit; font-size: 16px; outline: 0; min-width: 0; }
-.addrow .inp.text { flex: 1 1 200px; }
-.addrow .inp.date { flex: 0 0 150px; }
-.addrow .btn { height: 46px; }
-@media (min-width: 761px) { .inp { font-size: 14px; } }
-.todo { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px; border-radius: 14px; min-height: 40px; }
-.todo + .todo { border-top: 1px solid var(--line); border-radius: 0; }
-.check { width: 30px; height: 30px; flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--sub); display: grid; place-items: center; cursor: pointer; }
-.check:active { transform: scale(.94); }
-.todo.done .check { color: var(--ok); }
-.todo .body { flex: 1; min-width: 0; padding-top: 5px; display: grid; gap: 4px; }
-.todo .n { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.todo.done .n { text-decoration: line-through; color: var(--sub); }
-.todo .m { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; font-weight: 600; color: var(--sub); }
-.chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--soft); font-size: 11px; font-weight: 600; color: var(--sub); }
-.chip svg.i { width: 13px; height: 13px; }
-.chip.late { background: var(--danger-soft); color: var(--danger); }
-.chip.soon { background: var(--warn-soft); color: var(--warn); }
-.bar { height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
-.bar b { display: block; height: 100%; border-radius: 999px; background: var(--c, var(--text)); }
-.prow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; font-size: 13px; font-weight: 600; }
-.prow .bar { grid-column: 1 / -1; }
-.prow span:first-child { display: flex; gap: 6px; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 予定の行（カレンダーの「作業計画」） */
+.view .plan { display: flex; gap: 10px; align-items: center; padding: 6px 0; --c: #005cff; }
+.view .plan.ms { --c: var(--focus); }
+.view .plan time { width: 82px; flex-shrink: 0; font-size: 12.5px; color: var(--sub); font-variant-numeric: tabular-nums; font-weight: 600; }
+.view .plan .pl { width: 4px; height: 22px; border-radius: 2px; flex-shrink: 0; background: var(--c); }
+.view .plan .ptx { min-width: 0; display: flex; flex-direction: column; }
+.view .plan b { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view .plan small { font-size: 11.5px; color: var(--sub); }
+.view .plan.done b { color: var(--sub); text-decoration: line-through; }
 
-/* 記録（お金・筋トレ） */
-.cols { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 8px; }
-.cols .c { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; min-width: 0; }
-.cols .c b { width: 100%; max-width: 36px; border-radius: 4px 4px 0 0; background: var(--text); min-height: 2px; }
-.cols .c.on b { background: var(--accent); background-image: var(--gloss); }
-.cols .c:not(.on) b { opacity: .35; }
-.cols .c span { font-size: 11px; font-weight: 600; color: var(--sub); }
-.hrow { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; font-weight: 500; }
-.hrow .bar { height: 10px; }
-.hrow .bar b { border-radius: 0 4px 4px 0; }
-.list2 { display: flex; flex-direction: column; }
-.li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 2px; border-top: 1px solid var(--line); font-size: 14px; }
-.li:first-child { border-top: 0; }
-.li .n { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
-.li .n small { display: block; font-size: 11px; font-weight: 600; color: var(--sub); }
-.li .a { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.li .a.in { color: var(--ok-text); }
-.dayhead { font-size: 11px; font-weight: 600; color: var(--sub); padding: 10px 2px 2px; }
-.spark { width: 100%; height: 64px; display: block; }
-.spark path { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.spark circle { fill: var(--text); stroke: var(--card); stroke-width: 2; }
-.ex { display: grid; gap: 4px; }
-.ex .top { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; }
-.ex .top b { margin-left: auto; font-variant-numeric: tabular-nums; }
-details.menu { border-top: 1px solid var(--line); padding: 8px 2px; }
-details.menu:first-of-type { border-top: 0; }
+/* カレンダー（月） */
+.view .calBar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.view .calNav { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.view .calNav .btn { margin-right: 4px; }
+.view .calTtl { margin: 0 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.view .calBar.m { flex-wrap: nowrap; gap: 6px; }
+.view .calBar.m .calNav { gap: 2px; flex: 1; min-width: 0; }
+.view .calBar.m .calNav .btn { margin-right: 2px; padding: 0 10px; }
+.view .calBar.m .calNav .iconBtn { width: 32px; height: 32px; }
+.view .calBar.m .calTtl { font-size: 16px; margin-left: 4px; overflow: hidden; text-overflow: ellipsis; }
+.view .cm { display: flex; flex-direction: column; background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; --cmBarH: 20px; }
+.view .cmWd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--cal-line); }
+.view .cmWd span { text-align: center; font-size: 11px; font-weight: 600; color: var(--sub); padding: 7px 0; }
+.view .cmGrid { display: flex; flex-direction: column; }
+.view .cmWeek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; border-bottom: 1px solid var(--cal-line); position: relative; min-height: 112px; }
+.view .cmWeek:last-child { border-bottom: 0; }
+.view .cmCell { border-right: 1px solid var(--cal-line); min-width: 0; min-height: 0; overflow: hidden; cursor: pointer; z-index: 0; }
+.view .cmCell.c7 { border-right: 0; }
+.view .cmCell.we { background: color-mix(in srgb, var(--text) 1.8%, transparent); }
+.view .cmCell.sel { background: color-mix(in srgb, var(--ev) 9%, transparent); }
+.view .cmTop { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; padding-top: 4px; pointer-events: none; }
+.view .cmNum { pointer-events: auto; width: 26px; height: 26px; border-radius: 50%; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text);
+  display: grid; place-items: center; cursor: pointer; font-variant-numeric: tabular-nums; flex-shrink: 0; padding: 0; letter-spacing: 0; line-height: 1; -webkit-appearance: none; appearance: none; }
+.view .cmNum:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.view .cmTop.out .cmNum { color: color-mix(in srgb, var(--sub) 60%, transparent); }
+.view .cmTop.sel:not(.today) .cmNum { box-shadow: inset 0 0 0 1.5px var(--text); }
+.view .cmTop.today .cmNum { background: var(--ev); color: #fff; }
+.view .cmList { z-index: 1; display: flex; flex-direction: column; gap: 1px; min-height: 0; overflow: hidden; padding: 0 3px 3px; }
+.view .calChip { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; height: 20px; padding: 0 6px; border-radius: 5px; color: var(--text); font-size: 11.5px; }
+.view .calChip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.view .calChip time { color: var(--sub); font-size: 10.5px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.view .calChip .dt { width: 7px; height: 7px; border-radius: 50%; background: var(--ev); flex-shrink: 0; }
+.view .calChip.allday { background: var(--ev); color: #fff; }
+.view .calChip.ms { background: color-mix(in srgb, var(--focus) 14%, var(--card)); color: color-mix(in srgb, var(--focus) 80%, var(--text)); }
+.view .calChip.todo { color: var(--sub); }
+.view .calChip.late { color: var(--danger); }
+.view .calChip.done span { text-decoration: line-through; opacity: .6; }
+.view .calChip .ck { width: 9px; height: 9px; border-radius: 3px; border: 1.5px solid currentColor; flex-shrink: 0; }
+.view .calMore { border: 0; background: none; padding: 0 6px; height: 18px; font: inherit; font-size: 11px; font-weight: 600; color: var(--sub); text-align: left; cursor: pointer; }
+.view .calMore:hover { color: var(--text); }
+/* スマホの月：マスを小さく、予定の名前を帯で */
+.view .cm.compact .cmWeek { min-height: 100px; row-gap: 3px; }
+.view .cm.compact .cmNum { width: 22px; height: 22px; font-size: 12px; }
+.view .cmMini { z-index: 1; display: flex; flex-direction: column; gap: 2px; padding: 0 2px 3px; min-width: 0; overflow: hidden; }
+.view .cmMini.out { opacity: .5; }
+.view .cmMini .mi { display: block; max-width: 100%; min-width: 0; height: 15px; line-height: 15px; padding: 0 3px; border-radius: 3px; font-size: 9.5px; font-weight: 600; white-space: nowrap; overflow: hidden;
+  background: color-mix(in srgb, var(--ev) 16%, var(--card)); color: color-mix(in srgb, var(--ev) 75%, var(--text));
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 7px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 7px), transparent); }
+.view .cmMini .mi.allday { background: var(--ev); color: #fff; }
+.view .cmMini .mi.ms { background: color-mix(in srgb, var(--focus) 16%, var(--card)); color: color-mix(in srgb, var(--focus) 80%, var(--text)); }
+.view .cmMini .mi.todo { background: none; color: var(--sub); padding-left: 1px; }
+.view .cmMini .mi.todo::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 2px; border: 1px solid currentColor; margin-right: 2px; vertical-align: -0.5px; }
+.view .cmMini .mi.late { color: #ea4335; }
+.view .cmMini .mi.done { text-decoration: line-through; opacity: .55; }
+.view .cmMini .miMore { font-size: 9.5px; font-weight: 700; color: var(--sub); padding-left: 3px; line-height: 13px; }
+.view .cmLegend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 9px 14px 11px; font-size: 11.5px; color: var(--sub); border-top: 1px solid var(--cal-line); }
+.view .cmLegend span { display: inline-flex; align-items: center; gap: 6px; }
+.view .cmLegend span::before { content: ''; width: 10px; height: 10px; border-radius: 3px; }
+.view .cmLegend .ev::before { background: var(--ev); }
+.view .cmLegend .td::before { box-shadow: inset 0 0 0 1.5px var(--sub); }
+.view .cmLegend .ms::before { background: var(--focus); }
+.view .cmLegend .late::before { box-shadow: inset 0 0 0 1.5px #ea4335; }
+.view .dayHead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; row-gap: 6px; }
+.view .dayHead b { font-size: 18px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.view .dayPanel h3 { margin-top: 14px; }
+
+/* 記録：お金・筋トレ（DataStore の .fin の部品）。ダークは黒に近いカード＋細いふち＋光る線 */
+.fin { --f-card: var(--card); --f-line: color-mix(in srgb, var(--text) 9%, transparent); --f-text: var(--text); --f-sub: var(--sub); --f-glow: 0;
+  display: flex; flex-direction: column; gap: 14px; }
+:root[data-theme="dark"] .fin { --f-card: #101012; --f-line: #26262b; --f-text: #f2f2f4; --f-sub: #8b8b93; --f-glow: 1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fin { --f-card: #101012; --f-line: #26262b; --f-text: #f2f2f4; --f-sub: #8b8b93; --f-glow: 1; } }
+.fBar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fTtl { margin: 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.fPill { font-size: 11.5px; font-weight: 600; color: var(--f-sub); border: 1px solid var(--f-line); border-radius: 7px; padding: 2px 8px; }
+.fLast { margin-left: auto; }
+.fCard { position: relative; background: var(--f-card); color: var(--f-text); border: 1px solid var(--f-line); border-radius: 18px; padding: 16px 18px; overflow: hidden; min-width: 0; box-shadow: var(--shadow-sm); }
+:root[data-theme="dark"] .fCard { box-shadow: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fCard { box-shadow: none; } }
+.fCard h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.fSub { margin: 2px 0 0; font-size: 12.5px; color: var(--f-sub); }
+.fHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fEmpty { padding: 22px 4px; font-size: 13px; color: var(--f-sub); }
+.fKpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.fKpi { min-height: 150px; }
+.fVal { margin-top: 18px; font-size: 26px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; position: relative; z-index: 1; }
+.fVal small { font-size: 18px; color: var(--f-sub); font-weight: 500; margin-right: 1px; }
+.fDelta { display: block; margin-top: 6px; font-size: 12.5px; color: var(--f-sub); position: relative; z-index: 1; }
+.fDelta b { font-weight: 600; margin-right: 4px; }
+.fDelta b.g { color: #22c55e; } .fDelta b.r { color: #f97316; }
+:root[data-theme="dark"] .fDelta b.g { color: #4ade80; }
+.fSpk { position: absolute; right: 0; bottom: 0; width: 46%; height: 62%; pointer-events: none; }
+.fSpark { display: block; width: 100%; height: 100%; overflow: visible; }
+.fGlow { filter: drop-shadow(0 0 calc(var(--f-glow) * 6px) var(--g)); }
+.fKpi .fSpk path:last-child { stroke-width: 2.2; }
+.fRow { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 14px; }
+.fRow > .fCard:only-child { grid-column: 1 / -1; }
+.fBig { position: relative; height: 210px; margin: 14px -4px 4px; touch-action: pan-y; cursor: crosshair; }
+.fBig svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fGrid line { stroke: var(--f-line); stroke-dasharray: 3 5; }
+.fTip { position: absolute; transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--f-line); background: var(--f-card); color: var(--f-text); font-size: 11.5px; font-weight: 600; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.fDot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--f-card); border: 2.5px solid var(--g); box-shadow: 0 0 calc(var(--f-glow) * 10px) var(--g); pointer-events: none; }
+.fVline { position: absolute; bottom: 0; width: 0; border-left: 1.5px dashed color-mix(in srgb, var(--f-text) 30%, transparent); pointer-events: none; }
+.fTip[hidden], .fDot[hidden], .fVline[hidden] { display: none; }
+.fFoot { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 10px; }
+.fFoot > div { display: flex; flex-direction: column; gap: 2px; }
+.fFoot > div.r { align-items: flex-end; }
+.fFoot small { font-size: 12px; color: var(--f-sub); }
+.fFoot b { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fFoot span { font-size: 13px; color: var(--f-sub); font-variant-numeric: tabular-nums; }
+.fCats, .fAccts { display: flex; flex-direction: column; }
+.fCats .fSub, .fAccts .fSub { margin-bottom: 8px; }
+.fCat { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 6px; margin: 0 -6px; border: 0; border-radius: 10px; background: none; color: var(--f-text); font: inherit; text-align: left; }
+button.fCat { cursor: pointer; }
+button.fCat:hover { background: color-mix(in srgb, var(--f-text) 5%, transparent); }
+.fCat.on { background: color-mix(in srgb, var(--f-text) 8%, transparent); }
+.fIc { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.fIc.sm { width: 28px; height: 28px; border-radius: 8px; }
+.fNm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fNm b { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fNm small { font-size: 11.5px; color: var(--f-sub); font-variant-numeric: tabular-nums; }
+.fCs { width: 34%; max-width: 120px; height: 26px; flex-shrink: 0; }
+.fCats .fFoot, .fAccts .fFoot { margin-top: auto; padding-top: 8px; }
+.fList { display: flex; flex-direction: column; }
+.fList .fHead { margin-bottom: 6px; }
+.fRec { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px; margin: 0 -8px; border-bottom: 1px solid var(--f-line); color: var(--f-text); }
+.fRec:last-child { border-bottom: 0; }
+.fRn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fRn b { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fRn small { font-size: 11.5px; color: var(--f-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fRa { font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fRa.in { color: #22c55e; } :root[data-theme="dark"] .fRa.in { color: #4ade80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fRa.in { color: #4ade80; } }
+.dhead { font-size: 11.5px; font-weight: 600; color: var(--f-sub); padding: 10px 0 2px; }
+.hKpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.hSide { display: flex; flex-direction: column; }
+.hBars { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: 6px; }
+.hBar { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.hBar .t { height: 84px; display: flex; align-items: flex-end; justify-content: center; }
+.hBar .t i { display: block; width: min(100%, 22px); border-radius: 5px 5px 2px 2px; background: var(--mono), var(--g); box-shadow: 0 0 calc(var(--f-glow) * 8px) color-mix(in srgb, var(--g) 60%, transparent); }
+.hBar.on .t i { box-shadow: inset 0 0 0 1.5px var(--f-text), 0 0 calc(var(--f-glow) * 8px) color-mix(in srgb, var(--g) 60%, transparent); }
+.hBar.none .t i { background: var(--f-line); box-shadow: none; }
+.hBar small { height: 18px; line-height: 18px; text-align: center; font-size: 10px; color: var(--f-sub); white-space: nowrap; overflow: visible; font-variant-numeric: tabular-nums; }
+.hSide .fFoot { margin-top: auto; padding-top: 10px; }
+details.menu { border-top: 1px solid var(--f-line); padding: 10px 0; }
+.fSub + details.menu { margin-top: 8px; }
 details.menu summary { font-size: 14px; font-weight: 600; cursor: pointer; }
 details.menu ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
-details.menu li small { display: block; color: var(--sub); font-size: 11px; font-weight: 500; }
+details.menu li small { display: block; color: var(--f-sub); font-size: 11.5px; }
+/* スマホ：数字のカードは横にスライド、ほかは1列 */
+@media (max-width: 899px) {
+  .fKpis { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; gap: 10px; }
+  .fKpis::after { content: ''; flex: 0 0 4px; }
+  .fKpis::-webkit-scrollbar { display: none; }
+  .fKpi { flex: 0 0 78%; scroll-snap-align: start; min-height: 140px; }
+  .fRow { grid-template-columns: 1fr; }
+  .fBig { height: 180px; }
+  .fLast { margin-left: 0; width: 100%; }
+}
 
 /* ---------- チャットに足したもの ---------- */
 .side .search { position: relative; }
@@ -402,7 +527,7 @@ details.menu li small { display: block; color: var(--sub); font-size: 11px; font
       <button type="submit" class="send" id="send" title="送る" aria-label="送る" disabled></button>
     </div>
   </form>
-  <div class="foot" id="foot">声の Ray と同じ話の続きになります</div>
+  <div class="foot" id="foot"></div>
 </div>
 <div class="view" id="view"><div class="in" id="viewIn"></div></div>
 </div>
@@ -460,6 +585,12 @@ const ICON = {
   "trash-2": '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
   bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  "calendar-clock": '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v3"/><path d="M21 7.338V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2.338"/><path d="M3 9h5.859"/><path d="M8 2v3"/><circle cx="16" cy="16" r="6"/>',
+  "calendar-days": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+  "list-todo": '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><rect x="3" y="4" width="6" height="6" rx="1"/>',
+  "notebook-text": '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/>',
+  "file-text": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  "folder-kanban": '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/>',
 };
 function icon(name) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -800,7 +931,7 @@ function drawHead() {
   $("title").textContent = titleOf(current);
   document.title = current ? `${titleOf(current)} – Ray チャット` : "Ray チャット";
   $("foot").textContent = DEMO ? "見本で動いています。Ray の /chat で開くと、Ray とつながります"
-    : current ? "このチャットの中だけで話が続きます" : "声の Ray と同じ話の続きになります";
+    : current ? "このチャットの中だけで話が続きます" : "";
 }
 function groupOf(t) {  // 一覧の見出し：今日・昨日・7日以内・それより前
   const d = new Date(t * 1000), n = new Date(), day = 86400000;
@@ -1315,7 +1446,6 @@ function setTab(id) {
   if (id === "chat") { drawHead(); refresh(); } else { document.title = `${TABS.find((t) => t[0] === id)[2]} – Ray チャット`; loadView(); }
 }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const yen = (n) => `${n < 0 ? "−" : ""}${Math.abs(Math.round(n)).toLocaleString("ja-JP")}円`;
 const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const md2 = (s) => { const [, m, d] = s.split("-"); return `${+m}/${+d}`; };
 const WEEK = "日月火水木金土";
@@ -1325,14 +1455,6 @@ function viewHead(eyebrow, title, ...right) {
   t.append(el("div", "eyebrow", eyebrow), el("h1", "", title));
   h.append(t, ...right);
   return h;
-}
-function navBtns(prev, next, onToday) {
-  const r = el("div", "navrow");
-  const mk = (name, label, fn) => { const b = el("button", "iconBtn"); b.type = "button"; b.title = label; b.setAttribute("aria-label", label); b.append(icon(name)); b.addEventListener("click", fn); return b; };
-  r.append(mk("chevron-left", "前の月", prev));
-  const t = el("button", "btn white sm", "今月"); t.type = "button"; t.addEventListener("click", onToday);
-  r.append(t, mk("chevron-right", "次の月", next));
-  return r;
 }
 function empty(name, title, msg) {
   const e = el("div", "loadmsg");
@@ -1371,88 +1493,171 @@ async function loadView(quiet) {
   draw(kind, d);
 }
 const viewHeadFor = (kind) => viewHead("RAY チャット", { calendar: "予定", todos: "やること", money: "記録", workout: "記録" }[kind]);
+let lastDrawn = null;
 function draw(kind, d) {
+  lastDrawn = { kind, d };
   const box = $("viewIn"), sc = $("view").scrollTop;
   if (d.error) { box.replaceChildren(viewHeadFor(kind), empty("triangle-alert", "読めませんでした", d.error)); return; }
   box.replaceChildren(...({ calendar: drawCalendar, todos: drawTodos, money: drawMoney, workout: drawWorkout }[kind])(d));
   $("view").scrollTop = sc;
 }
 
-/* 予定（カレンダー） */
+/* DataStore（MD Workstation）の部品：作り方も名前もそちらと同じ */
+const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDaysK = (k, n) => { const d = new Date(k + "T00:00:00"); d.setDate(d.getDate() + n); return keyOf(d); };
+const mdDay = (k) => `${+k.slice(5, 7)}月${+k.slice(8)}日(${dowOf(k)})`;
+function relDay(k) {
+  const t = todayStr();
+  return k === t ? "今日" : k === addDaysK(t, 1) ? "明日" : k === addDaysK(t, -1) ? "昨日" : mdDay(k);
+}
+function btn(cls, content, onClick, label) {
+  const b = el("button", cls); b.type = "button";
+  for (const c of [].concat(content ?? [])) b.append(typeof c === "string" && ICON[c] ? icon(c) : c);
+  if (label) { b.setAttribute("aria-label", label); b.title = label; }
+  if (onClick) b.addEventListener("click", (e) => { e.stopPropagation(); onClick(e); });
+  return b;
+}
+function panelHead(ic, text, right) {
+  const h = el("h3"); h.append(icon(ic), text);
+  if (right != null) { const r = el("span", "right"); [].concat(right).forEach((x) => r.append(x)); h.append(r); }
+  return h;
+}
+const panel = (cls = "") => el("section", "panel " + cls);
+const noData = (t) => el("div", "noData", t);
+const narrow = matchMedia("(max-width: 700px)");
+
+/* 予定（カレンダー：DataStore の月のカレンダーと、スマホの「選んだ日の一覧」） */
 const KIND = { event: "予定", due: "期限", milestone: "節目" };
+const calOrder = (e) => (e.kind === "milestone" ? 0 : e.kind === "event" && !e.start ? 1 : e.kind === "event" ? 2 : 3);
 function drawCalendar(d) {
   vs.month = d.month;
   const t = todayStr();
   if (!vs.sel || vs.sel.slice(0, 7) !== d.month) vs.sel = t.slice(0, 7) === d.month ? t : d.start;
-  const head = viewHead("予定", d.title, navBtns(() => { vs.month = d.prev; loadView(); }, () => { vs.month = d.next; loadView(); }, () => { vs.month = ""; vs.sel = ""; loadView(); }));
+  const head = viewHead("RAY チャット", "予定");
+  const bar = el("div", "calBar" + (narrow.matches ? " m" : "")), nv = el("div", "calNav");
+  nv.append(btn("btn white small", "今日", () => { vs.month = ""; vs.sel = ""; loadView(); }),
+    btn("iconBtn", "chevron-left", () => { vs.month = d.prev; loadView(); }, "前の月"),
+    btn("iconBtn", "chevron-right", () => { vs.month = d.next; loadView(); }, "次の月"),
+    el("h2", "calTtl", d.title));
+  bar.append(nv);
   const byDay = {};
   for (const e of d.events) (byDay[e.date] ||= []).push(e);
-  const p = el("section", "panel"), g = el("div", "cal");
-  g.setAttribute("role", "grid"); g.setAttribute("aria-label", d.title);
-  "月火水木金土日".split("").forEach((w, i) => g.append(el("div", "dow" + (i >= 5 ? " we" : ""), w)));
-  const lead = (new Date(d.start + "T00:00:00").getDay() + 6) % 7;
-  for (let i = 0; i < lead; i++) g.append(el("div", "cell out"));
-  for (const day of d.days) {
-    const evs = byDay[day.date] || [];
-    const c = el("button", "cell" + (day.date === t ? " today" : "") + (day.date === vs.sel ? " sel" : ""));
-    c.type = "button";
-    c.setAttribute("aria-label", `${md2(day.date)}（${day.dow}）${evs.length ? `、${evs.length}件` : ""}`);
-    c.append(el("span", "d", String(+day.date.slice(8))));
-    evs.slice(0, 3).forEach((e) => {
-      const r = el("div", "ev" + (e.done ? " done" : ""));
-      r.append(el("i", `dot ${e.kind}`), `${e.start ? e.start + " " : ""}${e.title}`);
-      c.append(r);
-    });
-    if (evs.length > 3) c.append(el("div", "more", `ほか${evs.length - 3}件`));
-    const dots = el("div", "dots");
-    evs.slice(0, 4).forEach((e) => dots.append(el("i", `dot ${e.kind}`)));
-    c.append(dots);
-    c.addEventListener("click", () => { vs.sel = day.date; draw("calendar", d); });
-    g.append(c);
-  }
-  p.append(g);
-  const a = el("section", "panel");
-  const evs = byDay[vs.sel] || [];
-  const h = el("h3", "", `${md2(vs.sel)}（${dowOf(vs.sel)}）`); h.append(el("span", "sub", evs.length ? `${evs.length}件` : ""));
-  a.append(h);
-  if (!evs.length) a.append(el("div", "muted", "この日の予定・期限はありません。"));
-  const list = el("div", "agenda");
-  for (const e of evs) {
-    const r = el("div", "ag" + (e.done ? " done" : "")), tm = el("span", "t");
-    tm.append(el("i", `dot ${e.kind}`), e.start ? `${e.start}${e.end ? "–" + e.end : ""}` : KIND[e.kind] || "");
-    const n = el("span", "n", e.title);
-    r.title = e.source;
-    r.append(tm, n);
-    if (e.kind === "milestone") r.append(icon("flag"));
-    list.append(r);
-  }
-  a.append(list);
-  const legend = el("div", "todo m");
-  legend.style.cssText = "display:flex;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:600;color:var(--sub)";
-  for (const [k, label] of Object.entries(KIND)) { const s = el("span"); s.style.cssText = "display:inline-flex;gap:4px;align-items:center"; s.append(el("i", `dot ${k}`), label); legend.append(s); }
-  a.append(legend);
-  return [head, p, a];
+  for (const k in byDay) byDay[k].sort((a, b) => calOrder(a) - calOrder(b) || (a.start || "").localeCompare(b.start || ""));
+  return [head, bar, monthGrid(d, byDay, narrow.matches), dayAgenda(vs.sel, byDay[vs.sel] || [])];
 }
+function monthGrid(d, byDay, compact) {
+  const t = todayStr();
+  const wrap = el("div", "cm" + (compact ? " compact" : ""));
+  const wd = el("div", "cmWd");
+  "月火水木金土日".split("").forEach((w, i) => wd.append(el("span", i >= 5 ? "we" : "", w)));
+  const grid = el("div", "cmGrid");
+  grid.setAttribute("role", "grid"); grid.setAttribute("aria-label", d.title);
+  const lead = (new Date(d.start + "T00:00:00").getDay() + 6) % 7, start = addDaysK(d.start, -lead);
+  const weeks = Math.ceil((lead + d.days.length) / 7);
+  let anyLate = false;
+  for (let w = 0; w < weeks; w++) {
+    const row = el("div", "cmWeek");
+    row.style.gridTemplateRows = "auto minmax(0, 1fr)";
+    for (let c = 0; c < 7; c++) {
+      const k = addDaysK(start, w * 7 + c), out = k < d.start || k > d.end;
+      const st = (out ? " out" : "") + (c >= 5 ? " we" : "") + (k === t ? " today" : "") + (k === vs.sel ? " sel" : "");
+      const evs = out ? [] : byDay[k] || [];
+      const go = () => { vs.sel = k; if (out) { vs.month = k.slice(0, 7); loadView(); } else draw("calendar", d); };
+      const cell = el("div", "cmCell c" + (c + 1) + st);
+      cell.style.gridColumn = c + 1; cell.style.gridRow = "1 / -1";
+      cell.addEventListener("click", go);
+      const top = el("div", "cmTop" + st); top.style.gridColumn = c + 1; top.style.gridRow = 1;
+      top.append(btn("cmNum", String(+k.slice(8)), go, `${mdDay(k)}${evs.length ? `、${evs.length}件` : ""}`));
+      const ls = el("div", compact ? "cmMini" + st : "cmList");
+      ls.style.gridColumn = c + 1; ls.style.gridRow = 2;
+      const MAX = compact ? 3 : 4;
+      for (const e of evs.slice(0, MAX)) {
+        const late = e.kind === "due" && !e.done && k < t;
+        anyLate ||= late;
+        const cls = (e.kind === "due" ? " todo" : e.kind === "milestone" ? " ms" : !e.start ? " allday" : "") + (late ? " late" : "") + (e.done ? " done" : "");
+        if (compact) { ls.append(el("span", "mi" + cls, e.title)); continue; }
+        const ch = el("div", "calChip" + cls); ch.title = `${e.start ? e.start + " " : ""}${e.title}`;
+        if (e.kind === "due") ch.append(el("i", "ck")); else if (e.start) ch.append(el("i", "dt"));
+        if (e.start) ch.append(el("time", "", e.start));
+        ch.append(el("span", "", e.title));
+        ls.append(ch);
+      }
+      if (evs.length > MAX) ls.append(compact ? el("span", "miMore", `+${evs.length - MAX}`) : btn("calMore", `ほか ${evs.length - MAX} 件`, go));
+      ls.addEventListener("click", go);
+      row.append(cell, top, ls);
+    }
+    grid.append(row);
+  }
+  const lg = el("div", "cmLegend");
+  lg.append(el("span", "ev", "予定"), el("span", "td", "期限"), el("span", "ms", "節目"));
+  if (anyLate) lg.append(el("span", "late", "期限切れ"));
+  wrap.append(wd, grid, lg);
+  return wrap;
+}
+function dayAgenda(k, evs) {
+  const t = todayStr();
+  const p = panel("dayPanel"), hd = el("div", "dayHead");
+  hd.append(el("b", "", mdDay(k)));
+  if (k === t) hd.append(el("span", "chip ok", "今日"));
+  p.append(hd);
+  const ev = evs.filter((e) => e.kind !== "due"), td = evs.filter((e) => e.kind === "due");
+  p.append(panelHead("calendar-clock", "予定", el("span", "", `${ev.length}件`)));
+  if (!ev.length) p.append(noData("この日の予定はありません"));
+  for (const e of ev) {
+    const r = el("div", "plan" + (e.kind === "milestone" ? " ms" : "") + (e.done ? " done" : ""));
+    r.title = e.source || "";
+    r.append(el("time", "", e.start ? (e.end ? `${e.start}–${e.end}` : e.start) : e.kind === "milestone" ? "節目" : "終日"), el("i", "pl"));
+    const tx = el("span", "ptx"); tx.append(el("b", "", e.title));
+    if (e.source) tx.append(el("small", "", srcName(e.source)));
+    r.append(tx);
+    p.append(r);
+  }
+  p.append(panelHead("list-todo", "やること", el("span", "", `${td.filter((i) => i.done).length}/${td.length}`)));
+  if (!td.length) p.append(noData("この日が期限のやることはありません"));
+  for (const e of td) {
+    const r = el("div", "trow" + (e.done ? " done" : "")), ck = el("span", "tchk" + (e.done ? " on" : ""));
+    ck.append(icon("check"));
+    const ttl = el("div", "ttl"), meta = el("small");
+    if (e.source) meta.append(icon(srcIcon(e.source)), srcName(e.source));
+    if (!e.done && k < t) meta.append(el("em", "bad", "期限切れ"));
+    ttl.append(el("b", "", e.title), meta);
+    r.append(ck, ttl);
+    p.append(r);
+  }
+  return p;
+}
+// ファイルの名前：「2026/12/06/デイリー.md」は「12/6のノート」、ほかは名前だけ
+function srcName(s) {
+  const m = /(\d{4})\/(\d{2})\/(\d{2})\/デイリー(\.md)?$/.exec(s);
+  if (m) return `${+m[2]}/${+m[3]}のノート`;
+  if (s === "デイリー") return "デイリー";
+  return s.split("/").pop().replace(/\.md$/, "");
+}
+const srcIcon = (s) => (s === "Inbox.md" ? "inbox" : /デイリー/.test(s) ? "notebook-text" : "file-text");
 
 /* やること */
-const GROUPS = [["late", "期限切れ"], ["today", "今日"], ["week", "7日以内"], ["later", "それより先"], ["none", "期限なし"]];
+const GROUPS = [["late", "期限切れ", "triangle-alert"], ["today", "今日", "calendar-days"], ["week", "7日以内", "calendar-days"], ["later", "それより先", "calendar-days"], ["none", "期限なし", "list-todo"]];
 function groupTodo(i, t) {
   if (!i.due) return "none";
   if (i.due < t) return "late";
   if (i.due === t) return "today";
-  const w = new Date(t + "T00:00:00"); w.setDate(w.getDate() + 7);
-  return i.due <= `${w.getFullYear()}-${String(w.getMonth() + 1).padStart(2, "0")}-${String(w.getDate()).padStart(2, "0")}` ? "week" : "later";
+  return i.due <= addDaysK(t, 7) ? "week" : "later";
 }
 let shownNone = 40;
 const keepDone = new Set();
 function drawTodos(d) {
   const t = d.today;
-  const head = viewHead("やること", "やること");
-  const add = el("section", "panel");
-  const f = el("form", "addrow"), inp = el("input", "inp text"), due = el("input", "inp date"), b = el("button", "btn primary");
-  inp.placeholder = "Inbox にやることを足す"; inp.setAttribute("aria-label", "足すやること"); inp.maxLength = 200; inp.enterKeyHint = "done";
+  const head = viewHead("RAY チャット", "やること");
+  const bar = el("div", "gtool"), seg = el("div", "seg");
+  for (const [id, label] of [["all", "すべて"], ["due", "期限あり"], ["project", "プロジェクト"]])
+    seg.append(btn(id === vs.filter ? "on" : "", label, () => { vs.filter = id; draw("todos", d); }));
+  bar.append(seg);
+  const add = panel();
+  add.append(panelHead("inbox", "Inbox に足す"));
+  const f = el("form", "addRow"), inp = el("input", "inp"), due = el("input", "inp"), b = btn("iconBtn dark", "plus", null, "足す");
+  inp.placeholder = "やることを足して Enter"; inp.setAttribute("aria-label", "足すやること"); inp.maxLength = 200; inp.enterKeyHint = "done";
   due.type = "date"; due.setAttribute("aria-label", "期限（なくてもよい）"); due.title = "期限（なくてもよい）";
-  b.type = "submit"; b.append(icon("plus"), "足す");
+  b.type = "submit";
   f.append(inp, due, b);
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1467,223 +1672,338 @@ function drawTodos(d) {
     vs.at = {}; loadView();
   });
   add.append(f);
-  const seg = el("div", "seg");
-  for (const [id, label] of [["all", "すべて"], ["due", "期限あり"], ["project", "プロジェクト"]]) {
-    const s = el("button", id === vs.filter ? "on" : "", label); s.type = "button";
-    s.addEventListener("click", () => { vs.filter = id; draw("todos", d); });
-    seg.append(s);
-  }
-  add.append(seg);
-  const out = [head, add];
+  const out = [head, bar, add];
   let items = d.items.filter((i) => !i.done || keepDone.has(`${i.source}:${i.line}`));  // 今おわりにしたものは、戻せるように残す
   if (vs.filter === "due") items = items.filter((i) => i.due);
   if (vs.filter === "project") items = items.filter((i) => i.project);
-  if (!items.length) out.push(empty("circle-check", "やることはありません", "上の欄から Inbox に足せます。"));
+  if (!items.length) {
+    const p = panel(), e = el("div", "loadmsg");
+    e.append(icon("circle-check"), el("span", "", "該当するやることはありません"));
+    p.append(e); out.push(p);
+  }
   const groups = {};
   for (const i of items) (groups[vs.filter === "project" ? i.project : groupTodo(i, t)] ||= []).push(i);
-  const order = vs.filter === "project" ? Object.keys(groups).sort().map((k) => [k, k]) : GROUPS;
-  for (const [id, label] of order) {
+  const order = vs.filter === "project" ? Object.keys(groups).sort().map((k) => [k, k, "folder-kanban"]) : GROUPS;
+  for (const [id, label, ic] of order) {
     const list = groups[id];
     if (!list) continue;
-    const p = el("section", "panel"), h = el("h3", "", label);
-    if (vs.filter === "project" && d.colors[id]) { const dt = el("i", "dot"); dt.style.setProperty("--c", d.colors[id]); h.prepend(dt); }
-    h.append(el("span", "sub", `${list.length}件`));
+    list.sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+    const p = panel(), h = panelHead(ic, label, el("span", "", `${list.length}件`));
+    if (vs.filter === "project") { const dt = el("i", "pdot"); dt.style.setProperty("--c", d.colors[id] || "var(--sub)"); h.firstChild.replaceWith(dt); }
     p.append(h);
-    const box = el("div");
     const shown = id === "none" ? list.slice(0, shownNone) : list;
-    for (const i of shown) box.append(todoRow(i, d, t));
-    p.append(box);
-    if (shown.length < list.length) {
-      const m = el("button", "btn sm", `残り${list.length - shown.length}件を出す`); m.type = "button";
-      m.addEventListener("click", () => { shownNone = 1e9; draw("todos", d); });
-      p.append(m);
-    }
+    for (const i of shown) p.append(todoRow(i, d, t, { noDate: id === "today", inProj: vs.filter === "project" }));
+    if (shown.length < list.length) p.append(btn("btn small moreBtn", ["chevron-right", `ほか ${list.length - shown.length} 件`], () => { shownNone = 1e9; draw("todos", d); }));
     out.push(p);
   }
   if (d.projects.length && vs.filter !== "project") {
-    const p = el("section", "panel");
-    p.append(el("h3", "", "プロジェクトの進み"));
+    const p = panel();
+    p.append(panelHead("folder-kanban", "プロジェクトの進み", el("span", "", `${d.projects.length}件`)));
     for (const pr of d.projects) {
-      const r = el("div", "prow"), n = el("span");
-      const dt = el("i", "dot"); if (d.colors[pr.name]) dt.style.setProperty("--c", d.colors[pr.name]);
+      const r = el("div", "pj"), n = el("b"), dt = el("i", "pdot");
+      r.style.setProperty("--c", d.colors[pr.name] || "var(--text)");
       n.append(dt, pr.name);
-      const bar = el("div", "bar"), fill = el("b");
+      const bar2 = el("div", "pbar"), fill = el("i");
       fill.style.width = `${pr.total ? Math.round(pr.done / pr.total * 100) : 0}%`;
-      if (d.colors[pr.name]) bar.style.setProperty("--c", d.colors[pr.name]);
-      bar.append(fill);
-      bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `${pr.name}：${pr.total}件のうち${pr.done}件おわり`);
-      r.append(n, el("span", "num muted", `${pr.done}/${pr.total}`), bar);
+      bar2.append(fill);
+      bar2.setAttribute("role", "img"); bar2.setAttribute("aria-label", `${pr.name}：${pr.total}件のうち${pr.done}件おわり`);
+      r.append(n, el("small", "", `${pr.done}/${pr.total}`), bar2);
       p.append(r);
     }
     out.push(p);
   }
   return out;
 }
-function todoRow(i, d, t) {
-  const r = el("div", "todo" + (i.done ? " done" : ""));
-  const c = el("button", "check"); c.type = "button";
-  const label = i.done ? `「${i.title}」を戻す` : `「${i.title}」を終わりにする`;
-  c.title = label; c.setAttribute("aria-label", label); c.setAttribute("aria-pressed", String(i.done));
-  c.append(icon(i.done ? "circle-check" : "circle"));
-  c.addEventListener("click", () => toggleTodo(i, d));
-  const body = el("div", "body"), m = el("div", "m");
-  body.append(el("div", "n", i.title));
-  if (i.due) {
-    const late = i.due < t && !i.done, soon = i.due === t;
-    const chip = el("span", "chip" + (late ? " late" : soon ? " soon" : ""));
-    chip.append(icon(late ? "triangle-alert" : "calendar"), `${md2(i.due)}（${dowOf(i.due)}）${late ? " 期限切れ" : soon ? " 今日" : ""}`);
-    m.append(chip);
-  }
-  if (i.milestone) { const ch = el("span", "chip"); ch.append(icon("flag"), "節目"); m.append(ch); }
-  if (i.project) { const ch = el("span", "chip"), dt = el("i", "dot"); if (d.colors[i.project]) dt.style.setProperty("--c", d.colors[i.project]); ch.append(dt, i.project); m.append(ch); }
-  else { const ch = el("span", "chip"); ch.append(icon(i.source === "Inbox.md" ? "inbox" : "folder"), i.source.replace(/\.md$/, "").replace(/\/デイリー$/, "")); m.append(ch); }
-  body.append(m);
-  r.append(c, body);
+// やること1行（DataStore の todoRow と同じ形）
+function todoRow(i, d, t, opt = {}) {
+  const r = el("div", "trow" + (i.done ? " done" : ""));
+  const label = i.done ? `「${i.title}」をまだにする` : `「${i.title}」を完了にする`;
+  const ck = btn("tchk" + (i.done ? " on" : ""), "check", () => toggleTodo(i, d), label);
+  ck.setAttribute("aria-pressed", String(i.done));
+  const ttl = el("div", "ttl"), meta = el("small");
+  if (i.project && !opt.inProj) { const dt = el("i", "pdot"); dt.style.setProperty("--c", d.colors[i.project] || "var(--sub)"); meta.append(dt, i.project); }
+  else meta.append(icon(srcIcon(i.source)), srcName(i.source));
+  const sep = () => (meta.childNodes.length ? " ・ " : "");
+  if (i.milestone) meta.append(sep(), el("span", "tagc", "節目"));
+  if (!opt.noDate && i.due) meta.append(sep(), relDay(i.due));
+  if (!i.done && i.due && i.due < t) meta.append(el("em", "bad", "期限切れ"));
+  ttl.append(el("b", "", i.title), meta);
+  r.append(ck, ttl);
   return r;
 }
 async function toggleTodo(i, d) {
   const done = !i.done;
   keepDone.add(`${i.source}:${i.line}`);
-  if (DEMO) { i.done = done; draw("todos", d); toast(done ? "終わりにしました" : "戻しました"); return; }
+  if (DEMO) { i.done = done; draw("todos", d); toast(done ? "完了にしました" : "まだにしました"); return; }
   i.done = done; draw("todos", d);  // 先に画面を変える
   const r = await fetch("/api/view/todo", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Ray": "1" },
     body: JSON.stringify({ source: i.source, line: i.line, raw: i.raw, done }) }).catch(() => null);
   const j = r ? await r.json().catch(() => ({})) : {};
   if (!r || !r.ok) { i.done = !done; draw("todos", d); toast(j.error || "変えられませんでした。Ray が動いているか確かめてください", true); vs.at = {}; loadView(); return; }
   i.raw = j.line || i.raw;
-  toast(done ? `「${i.title}」を終わりにしました` : `「${i.title}」を戻しました`);
+  toast(done ? `「${i.title}」を完了にしました` : `「${i.title}」をまだにしました`);
+}
+
+/* 記録：DataStore のお金・ヘルスの部品（.fin） */
+function recSeg() {
+  const seg = el("div", "seg");
+  for (const [id, label] of [["money", "お金"], ["workout", "筋トレ"]])
+    seg.append(btn(id === vs.sub ? "on" : "", label, () => { vs.sub = id; localStorage.setItem("raychat.records", id); loadView(); }));
+  return seg;
+}
+const yen = (n) => `${n < 0 ? "−" : ""}¥${Math.abs(Math.round(n)).toLocaleString("ja-JP")}`;
+const cum = (arr) => { let s = 0; return arr.map((v) => (s += v)); };
+const daysIn = (ym) => { const [y, m] = ym.split("-").map(Number); return new Date(y, m, 0).getDate(); };
+// 家計アプリと同じカテゴリの色（名前で引く）
+const CAT_COLOR = { 食費: "#f76b15", 日用品: "#12a594", 交通: "#0090ff", 交通費: "#0090ff", 住まい: "#6e56cf", 家賃: "#6e56cf", 水道光熱: "#e2a336", 水道光熱費: "#e2a336", 通信: "#05a2c2", 通信費: "#05a2c2",
+  趣味: "#8e4ec6", 交際: "#d6409f", 交際費: "#d6409f", 衣服: "#e54666", 美容: "#ab4aba", 医療: "#e5484d", 教育: "#30a46c", サブスク: "#3e63dd", カフェ: "#a07553", その他: "#8b8b93",
+  給与: "#30a46c", 給料: "#30a46c", 副業: "#12a594", 臨時収入: "#d6409f" };
+const CC = ["#fb923c", "#38bdf8", "#a78bfa", "#4ade80", "#f472b6", "#facc15"];
+const catColor = (name, i = 0) => CAT_COLOR[name] || CC[i % CC.length];
+function smoothPath(pts) {
+  if (pts.length < 2) return pts.length ? `M${pts[0][0]},${pts[0][1]}` : "";
+  const ys = pts.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), cy = (y) => Math.max(lo, Math.min(hi, y));
+  let s = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, cy(p1[1] + (p2[1] - p0[1]) / 6)], c2 = [p2[0] - (p3[0] - p1[0]) / 6, cy(p2[1] - (p3[1] - p1[1]) / 6)];
+    s += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return s;
+}
+let svgId = 0;
+// 小さな線のグラフ（下を色でうすくぬる）
+function spark(vals, color, w = 120, h = 56, fromZero = true) {
+  const id = "sg" + ++svgId, max = fromZero ? Math.max(1, ...vals) : Math.max(...vals), min = fromZero ? Math.min(0, ...vals) : Math.min(...vals);
+  const pts = vals.map((v, i) => [vals.length < 2 ? w : (i / (vals.length - 1)) * w, h - 3 - ((v - min) / (max - min || 1)) * (h - 8)]);
+  const line = smoothPath(pts);
+  return `<svg class="fSpark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".38"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line} L${w},${h} L0,${h} Z" fill="url(#${id})"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" class="fGlow" style="--g:${color}"/></svg>`;
+}
+// 大きな線のグラフ：押す・マウスを乗せると、その日の額
+function bigChart(vals, keys, color, fmt) {
+  const W = 600, H = 200, id = "bg" + ++svgId, max = Math.max(1, ...vals) * 1.12;
+  const pts = vals.map((v, i) => [(i / Math.max(1, vals.length - 1)) * W, H - 6 - (v / max) * (H - 18)]);
+  const box = el("div", "fBig");
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", vals.map((v, i) => `${md2(keys[i])} ${fmt(v)}`).join("、"));
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".32"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <g class="fGrid">${[0.25, 0.5, 0.75].map((y) => `<line x1="0" x2="${W}" y1="${H * y}" y2="${H * y}"/>`).join("")}</g>
+    <path d="${smoothPath(pts)} L${W},${H} L0,${H} Z" fill="url(#${id})"/>
+    <path d="${smoothPath(pts)}" fill="none" stroke="${color}" stroke-width="2.2" vector-effect="non-scaling-stroke" class="fGlow" style="--g:${color}"/></svg>`;
+  const tip = el("div", "fTip"); tip.hidden = true;
+  const dot = el("i", "fDot"); dot.hidden = true; dot.style.setProperty("--g", color);
+  const vl = el("i", "fVline"); vl.hidden = true;
+  box.append(vl, dot, tip);
+  const at = (x) => {
+    const r = box.getBoundingClientRect(), i = Math.max(0, Math.min(vals.length - 1, Math.round(((x - r.left) / r.width) * (vals.length - 1))));
+    const px = (pts[i][0] / W) * r.width, py = (pts[i][1] / H) * r.height;
+    dot.hidden = tip.hidden = vl.hidden = false;
+    dot.style.left = px + "px"; dot.style.top = py + "px"; vl.style.left = px + "px"; vl.style.top = py + "px";
+    tip.textContent = `${mdDay(keys[i])}  ${fmt(vals[i])}`;
+    tip.style.left = Math.max(50, Math.min(r.width - 50, px)) + "px"; tip.style.top = Math.max(0, py - 38) + "px";
+  };
+  box.addEventListener("pointermove", (e) => at(e.clientX));
+  box.addEventListener("pointerdown", (e) => at(e.clientX));
+  box.addEventListener("pointerleave", () => { dot.hidden = tip.hidden = vl.hidden = true; });
+  return box;
+}
+// 棒のグラフ（ヘルスの「歩数」「週ごとの総挙上量」と同じ）
+function bars(vals, labels, color, fmt, onIdx = -1) {
+  const TH = 84, box = el("div", "hBars"), max = Math.max(1, ...vals.map((v) => v || 0)) * 1.08;
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", vals.map((v, i) => `${labels[i]} ${v ? fmt(v) : "なし"}`).join("、"));
+  const every = Math.ceil(vals.length / 7);
+  vals.forEach((v, i) => {
+    const c = el("div", "hBar" + (!v ? " none" : "") + (i === onIdx ? " on" : ""));
+    c.title = `${labels[i]}  ${v ? fmt(v) : "記録なし"}`;
+    const t = el("span", "t"), b2 = el("i");
+    b2.style.height = !v ? "3px" : Math.max(3, (v / max) * TH) + "px"; b2.style.setProperty("--g", color); t.append(b2);
+    c.append(t, el("small", "", (vals.length - 1 - i) % every === 0 ? labels[i] : ""));
+    box.append(c);
+  });
+  return box;
+}
+const fCard = (cls, title, sub) => { const c = el("div", "fCard " + cls); c.append(el("h3", "", title)); if (sub) c.append(el("p", "fSub", sub)); return c; };
+function fKpi(title, sub, val, color, vals, delta, fromZero = true) {
+  const c = fCard("fKpi", title, sub);
+  const v = el("div", "fVal"); [].concat(val).forEach((x) => v.append(x)); c.append(v);
+  if (delta) c.append(delta);
+  const ok = vals.filter((x) => x != null);
+  if (new Set(ok.map((x) => x.toFixed(2))).size > 1) { const sp = el("div", "fSpk"); sp.innerHTML = spark(ok, color, 120, 56, fromZero); c.append(sp); }
+  return c;
+}
+const fDelta = (b, cls, rest) => { const s = el("span", "fDelta"); if (b) s.append(el("b", cls || "", b)); if (rest) s.append(rest); return s; };
+const yenVal = (n) => [el("small", "", n < 0 ? "−¥" : "¥"), Math.round(Math.abs(n)).toLocaleString("ja-JP")];
+function fFoot(l, r) {
+  const f = el("div", "fFoot"), a = el("div"); a.append(el("small", "", l[0]), el("b", "", l[1])); f.append(a);
+  if (r) { const b = el("div", "r"); b.append(el("small", "", r[0]), el("span", "", r[1])); f.append(b); }
+  return f;
 }
 
 /* 記録：お金 */
-function recSeg() {
-  const seg = el("div", "seg");
-  for (const [id, name, label] of [["money", "wallet", "お金"], ["workout", "dumbbell", "筋トレ"]]) {
-    const b = el("button", id === vs.sub ? "on" : ""); b.type = "button"; b.append(label);
-    b.addEventListener("click", () => { vs.sub = id; localStorage.setItem("raychat.records", id); loadView(); });
-    seg.append(b);
-  }
-  return seg;
-}
-function tile(k, v, s, big) { const t = el("div", "tile" + (big ? " big" : "")); t.append(el("span", "k", k), el("span", "v", v)); if (s) t.append(el("span", "s", s)); return t; }
+let moneyCat = null;
 function drawMoney(d) {
   vs.mmonth = d.month;
-  const [y, m] = d.month.split("-").map(Number);
-  const head = viewHead(`記録・${y}年`, `${m}月のお金`, navBtns(() => { vs.mmonth = d.prev; loadView(); }, () => { vs.mmonth = d.next; loadView(); }, () => { vs.mmonth = ""; loadView(); }));
-  const segRow = el("div"); segRow.append(recSeg());
-  const tiles = el("div", "tiles");
-  tiles.append(tile("使ったお金", yen(d.expense), d.days_left ? `今月はあと${d.days_left}日` : "", true),
-    tile("入ったお金", yen(d.income)), tile("残高（記録から）", yen(d.total), "口座の最初の残高＋記録した出入り"));
-  const months = el("section", "panel");
-  months.append(el("h3", "", "6か月の使ったお金"));
-  const cols = el("div", "cols"), max = Math.max(1, ...d.months.map((x) => x.expense));
-  cols.setAttribute("role", "img");
-  cols.setAttribute("aria-label", d.months.map((x) => `${+x.month.slice(5)}月 ${yen(x.expense)}`).join("、"));
-  for (const x of d.months) {
-    const c = el("div", "c" + (x.month === d.month ? " on" : "")), b = el("b");
-    b.style.height = `${Math.max(1, x.expense / max * 100)}%`;
-    c.title = `${+x.month.slice(5)}月：使った ${yen(x.expense)}・入った ${yen(x.income)}`;
-    c.append(b, el("span", "", `${+x.month.slice(5)}月`));
-    cols.append(c);
+  const t = todayStr(), ym = d.month, [yy, mm] = ym.split("-").map(Number);
+  const isNow = ym === t.slice(0, 7), upto = isNow ? +t.slice(8) : ym > t.slice(0, 7) ? 0 : daysIn(ym), n1 = Math.max(upto, 1);
+  const head = viewHead("RAY チャット", "記録", recSeg());
+  const wrap = el("div", "fin");
+  const bar = el("div", "fBar");
+  bar.append(btn("iconBtn", "chevron-left", () => { vs.mmonth = d.prev; moneyCat = null; loadView(); }, "前の月"),
+    el("h2", "fTtl", `${yy}年${mm}月`), btn("iconBtn", "chevron-right", () => { vs.mmonth = d.next; moneyCat = null; loadView(); }, "次の月"));
+  if (!isNow) bar.append(btn("btn small white", "今月", () => { vs.mmonth = ""; moneyCat = null; loadView(); }));
+  bar.append(el("span", "fPill", `${d.txs.length}件`));
+  if (isNow && d.days_left) bar.append(el("span", "fSub fLast", `今月はあと${d.days_left}日`));
+  wrap.append(bar);
+  // 日ごとの出入り（この月の記録から）
+  const day = Array.from({ length: daysIn(ym) }, () => ({ in: 0, out: 0 }));
+  for (const x of d.txs) { const i = +x.date.slice(8) - 1; if (day[i]) day[i][x.type === "income" ? "in" : "out"] += x.amount; }
+  const mi = d.months.findIndex((x) => x.month === ym), prev = mi > 0 ? d.months[mi - 1] : null;
+  const delta = (a, b, good) => {
+    if (!b) return fDelta("", "", a ? "先月の記録はなし" : "");
+    const r = ((a - b) / Math.abs(b)) * 100, up = r >= 0;
+    return fDelta(`${up ? "+" : ""}${r.toFixed(1)}%`, up === good ? "g" : "r", " 先月から");
+  };
+  const ks = el("div", "fKpis");
+  ks.append(
+    fKpi("収入", `${mm}月に入ったお金`, yenVal(d.income), "#4ade80", cum(day.map((x) => x.in)), delta(d.income, prev?.income, true)),
+    fKpi("出費", `${mm}月につかったお金`, yenVal(d.expense), "#fb923c", cum(day.map((x) => x.out)), delta(d.expense, prev?.expense, false)),
+    fKpi("のこり", "収入 − 出費", yenVal(d.income - d.expense), "#a78bfa", cum(day.map((x) => x.in - x.out)), prev ? delta(d.income - d.expense, prev.income - prev.expense, true) : null));
+  wrap.append(ks);
+  // 出費の推移 ＋ 口座
+  const row = el("div", "fRow");
+  const ch = fCard("fChart", "出費の推移", `1日ごとの出費・${mm}月1日〜${n1}日`);
+  const dvals = day.slice(0, n1).map((x) => x.out), dkeys = dvals.map((_, i) => `${ym}-${String(i + 1).padStart(2, "0")}`);
+  ch.append(dvals.length > 1 && d.expense ? bigChart(dvals, dkeys, "#4ade80", yen) : el("div", "fEmpty", "この月の出費はまだありません"));
+  ch.append(fFoot(["1日あたり", yen(d.expense / n1)], ["期間", `${yy}/${mm}/1 – ${yy}/${mm}/${n1}`]));
+  row.append(ch);
+  if (d.balances.length) {
+    const ac = fCard("fAccts", "口座", "いまの残高（口座の最初の残高＋記録した出入り）");
+    d.balances.forEach((b, i) => {
+      const r = el("div", "fCat"), ic = el("span", "fIc", b.name.slice(0, 1));
+      ic.style.background = /銀行/.test(b.name) ? "#0090ff" : /カード/.test(b.name) ? "#f76b15" : /現金/.test(b.name) ? "#30a46c" : CC[(i + 1) % CC.length];
+      const nm = el("span", "fNm"); nm.append(el("b", "", b.name), el("small", "", yen(b.balance)));
+      r.append(ic, nm); ac.append(r);
+    });
+    ac.append(fFoot(["合計", yen(d.total)]));
+    row.append(ac);
   }
-  months.append(cols);
-  const cat = el("section", "panel");
-  const ch = el("h3", "", "使いみち"); ch.append(el("span", "sub", yen(d.expense))); cat.append(ch);
-  if (!d.categories.length) cat.append(el("div", "muted", "この月の支出はありません。"));
-  const cmax = Math.max(1, ...d.categories.map((c) => c.amount));
-  for (const c of d.categories) {
-    const r = el("div", "hrow"), bar = el("div", "bar"), f = el("b");
-    f.style.width = `${c.amount / cmax * 100}%`; bar.append(f);
-    r.title = `${c.name}：${yen(c.amount)}`;
-    r.append(el("span", "", c.name), bar, el("span", "num", yen(c.amount)));
-    cat.append(r);
+  wrap.append(row);
+  // カテゴリ ＋ 6か月
+  const row2 = el("div", "fRow");
+  const cats = fCard("fCats", "カテゴリ", "出費の多い順（押すと記録をしぼる）");
+  if (!d.categories.length) cats.append(el("div", "fEmpty", "出費がまだありません"));
+  d.categories.slice(0, 7).forEach((c, i) => {
+    const r = btn("fCat" + (moneyCat === c.name ? " on" : ""), [], () => { moneyCat = moneyCat === c.name ? null : c.name; draw("money", d); }, c.name);
+    r.setAttribute("aria-pressed", String(moneyCat === c.name));
+    const ic = el("span", "fIc", c.name.slice(0, 1)); ic.style.background = catColor(c.name, i);
+    const nm = el("span", "fNm"); nm.append(el("b", "", c.name), el("small", "", `${yen(c.amount)}・${d.expense ? Math.round((c.amount / d.expense) * 100) : 0}%`));
+    const per = Array(daysIn(ym)).fill(0);
+    for (const x of d.txs) if (x.type !== "income" && x.category === c.name) per[+x.date.slice(8) - 1] += x.amount;
+    const sp = el("span", "fCs"); sp.innerHTML = spark(cum(per.slice(0, Math.max(n1, 2))), "#4ade80", 90, 26);
+    r.append(ic, nm, sp); cats.append(r);
+  });
+  row2.append(cats);
+  const six = fCard("hSide", "6か月の出費", "月ごとの使ったお金");
+  six.append(bars(d.months.map((x) => x.expense), d.months.map((x) => `${+x.month.slice(5)}月`), "#fb923c", yen, mi));
+  const avg = d.months.length ? d.months.reduce((a, x) => a + x.expense, 0) / d.months.length : 0;
+  six.append(fFoot(["1か月の平均", yen(avg)], ["入ったお金の平均", yen(d.months.length ? d.months.reduce((a, x) => a + x.income, 0) / d.months.length : 0)]));
+  row2.append(six);
+  wrap.append(row2);
+  // 記録の一覧
+  const lc = el("div", "fCard fList"), lh = el("div", "fHead");
+  lh.append(el("h3", "", moneyCat ? `記録・${moneyCat}` : "記録"));
+  if (moneyCat) lh.append(btn("btn small white", ["x", "しぼりこみを外す"], () => { moneyCat = null; draw("money", d); }));
+  lc.append(lh);
+  const rows = d.txs.filter((x) => !moneyCat || x.category === moneyCat).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 60);
+  if (!rows.length) lc.append(el("div", "fEmpty", "この月の記録はありません。家計のアプリで記録すると、ここに出ます。"));
+  for (const x of rows) {
+    const inc = x.type === "income", r = el("div", "fRec");
+    const ic = el("span", "fIc sm", x.category.slice(0, 1)); ic.style.background = CAT_COLOR[x.category] || (inc ? "#30a46c" : "#8b8b93");
+    const nm = el("span", "fRn"); nm.append(el("b", "", x.memo || x.category), el("small", "", [mdDay(x.date), x.category, x.account].filter(Boolean).join("・")));
+    r.append(ic, nm, el("span", "fRa" + (inc ? " in" : ""), (inc ? "+" : "−") + yen(x.amount)));
+    lc.append(r);
   }
-  const bal = el("section", "panel");
-  bal.append(el("h3", "", "口座"));
-  const bl = el("div", "list2");
-  for (const b of d.balances) { const r = el("div", "li"); r.append(el("span", "n", b.name), el("span", "a", yen(b.balance))); bl.append(r); }
-  bal.append(bl);
-  const tx = el("section", "panel");
-  const th = el("h3", "", "出入り"); th.append(el("span", "sub", `${d.txs.length}件`)); tx.append(th);
-  if (!d.txs.length) tx.append(el("div", "muted", "この月の記録はありません。家計のアプリで記録すると、ここに出ます。"));
-  const tl = el("div", "list2");
-  let day = "";
-  for (const t of d.txs) {
-    if (t.date !== day) { day = t.date; tl.append(el("div", "dayhead", `${md2(day)}（${dowOf(day)}）`)); }
-    const r = el("div", "li"), n = el("span", "n", t.category);
-    n.append(el("small", "", [t.memo, t.account].filter(Boolean).join(" · ")));
-    r.append(n, el("span", "a" + (t.type === "income" ? " in" : ""), (t.type === "income" ? "+" : "−") + yen(t.amount)));
-    tl.append(r);
-  }
-  tx.append(tl);
-  const g = el("div", "grid2"); g.append(cat, bal);
-  return [head, segRow, tiles, months, g, tx];
+  wrap.append(lc);
+  return [head, wrap];
 }
 
-/* 記録：筋トレ */
-function spark(points) {  // 推定1RM（重さ×回数から）の移り変わり。線1本なので、見出しが名前
-  const W = 300, H = 64, P = 6;
-  const v = points.map((p) => p.e1rm || p.weight), lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
-  const x = (i) => P + (points.length < 2 ? (W - 2 * P) / 2 : i * (W - 2 * P) / (points.length - 1));
-  const y = (n) => H - P - (n - lo) / span * (H - 2 * P);
-  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "spark"); svg.setAttribute("preserveAspectRatio", "none");
-  svg.setAttribute("role", "img"); svg.setAttribute("aria-label", points.map((p, i) => `${md2(p.date)} ${v[i]}kg`).join("、"));
-  const path = document.createElementNS(ns, "path");
-  path.setAttribute("d", points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v[i]).toFixed(1)}`).join(""));
-  path.setAttribute("vector-effect", "non-scaling-stroke");
-  svg.append(path);
-  points.forEach((p, i) => {
-    const c = document.createElementNS(ns, "circle");
-    c.setAttribute("cx", x(i)); c.setAttribute("cy", y(v[i])); c.setAttribute("r", i === points.length - 1 ? 4 : 0);
-    const t = document.createElementNS(ns, "title"); t.textContent = `${md2(p.date)}：推定1RM ${v[i]}kg（いちばん重いセット ${p.weight}kg）`;
-    c.append(t); svg.append(c);
-  });
-  return svg;
-}
+/* 記録：筋トレ（DataStore のヘルスの筋トレの部分） */
+const LIFT = "#fb923c";
 function drawWorkout(d) {
-  const head = viewHead("記録", "筋トレ");
-  const segRow = el("div"); segRow.append(recSeg());
+  const head = viewHead("RAY チャット", "記録", recSeg());
+  const wrap = el("div", "fin");
   const s = d.sessions || [], t = todayStr();
-  const since = new Date(); since.setDate(since.getDate() - 30);
-  const in30 = s.filter((x) => new Date(x.date + "T00:00:00") >= since).length;
-  const tiles = el("div", "tiles");
-  tiles.append(tile("前にやった日", s[0] ? `${md2(s[0].date)}（${dowOf(s[0].date)}）` : "まだ", s[0] && s[0].date === t ? "今日" : "", true),
-    tile("この30日", `${in30}回`), tile("前回の総重量", s[0] ? `${s[0].volume.toLocaleString("ja-JP")}kg` : "—", s[0] ? `${s[0].sets}セット` : ""));
-  const prog = el("section", "panel");
-  prog.append(el("h3", "", "種目ごとの伸び（推定1RM）"));
-  const g = el("div", "grid2");
-  for (const se of (d.series || []).filter((x) => x.points.length)) {
-    const last = se.points[se.points.length - 1], first = se.points[0];
-    const box = el("div", "ex"), top = el("div", "top");
-    top.append(el("span", "", se.name), el("span", "muted", `${se.points.length}回`), el("b", "", `${last.e1rm || last.weight}kg`));
-    box.append(top, spark(se.points));
-    const diff = (last.e1rm || last.weight) - (first.e1rm || first.weight);
-    box.append(el("span", "muted", `${md2(first.date)}から ${diff >= 0 ? "+" : "−"}${Math.abs(Math.round(diff * 10) / 10)}kg`));
-    g.append(box);
+  const bar = el("div", "fBar");
+  bar.append(el("h2", "fTtl", "筋トレ"), el("span", "fPill", `${s.length}回`));
+  if (s[0]) bar.append(el("span", "fSub fLast", `記録：${mdDay(s[0].date)} まで`));
+  wrap.append(bar);
+  const wk0 = addDaysK(t, -((new Date(t + "T00:00:00").getDay() + 6) % 7));   // 今週の月曜
+  const weekOf = (i) => { const a = addDaysK(wk0, (i - 7) * 7); return [a, addDaysK(a, 6)]; };
+  const wkVol = Array.from({ length: 8 }, (_, i) => { const [a, b] = weekOf(i); return s.filter((x) => x.date >= a && x.date <= b).reduce((v, x) => v + (x.volume || 0), 0); });
+  const wkCnt = Array.from({ length: 8 }, (_, i) => { const [a, b] = weekOf(i); return s.filter((x) => x.date >= a && x.date <= b).length; });
+  const thisWeek = s.filter((x) => x.date >= wk0);
+  const in30 = s.filter((x) => x.date >= addDaysK(t, -29)).length;
+  const ks = el("div", "fKpis hKpis");
+  ks.append(
+    fKpi("前にやった日", s[0] ? (s[0].date === t ? "今日" : `${Math.round((new Date(t + "T00:00:00") - new Date(s[0].date + "T00:00:00")) / 864e5)}日前`) : "まだ記録がありません",
+      s[0] ? `${md2(s[0].date)}（${dowOf(s[0].date)}）` : "—", LIFT, [], s[0]?.start ? fDelta(s[0].start, "", " から") : null),
+    fKpi("筋トレ", "今週（月曜から）", [String(thisWeek.length), el("small", "", " 回")], LIFT, wkVol,
+      fDelta(`${Math.round(thisWeek.reduce((a, x) => a + (x.volume || 0), 0)).toLocaleString("ja-JP")}kg`, "", " 今週の総挙上量")),
+    fKpi("この30日", "やった日の数", [String(in30), el("small", "", " 回")], LIFT, wkCnt),
+    fKpi("前回の総挙上量", s[0] ? `${s[0].sets}セット` : "—", s[0] ? [Math.round(s[0].volume || 0).toLocaleString("ja-JP"), el("small", "", " kg")] : "—", LIFT, s.slice(0, 8).reverse().map((x) => x.volume || 0)));
+  wrap.append(ks);
+  // 種目ごとの重さ ＋ 週の挙上量
+  const row = el("div", "fRow");
+  const lc = fCard("fCats", "種目ごとの重さ", "推定1RM の流れ（重さ×回数から）");
+  const series = (d.series || []).filter((x) => x.points.length);
+  if (!series.length) lc.append(el("div", "fEmpty", "まだ記録がありません。筋トレメモのバックアップを Cmd に入れると出ます。"));
+  for (const se of series.slice(0, 8)) {
+    const val = (p) => p.e1rm || p.weight, lst = se.points[se.points.length - 1], prv = se.points[se.points.length - 2];
+    const diff = prv ? val(lst) - val(prv) : 0;
+    const r = el("div", "fCat"), ic = el("span", "fIc", se.name.slice(0, 1)); ic.style.background = LIFT;
+    r.title = se.points.map((p) => `${md2(p.date)} ${val(p)}kg`).join("、");
+    const nm = el("span", "fNm");
+    nm.append(el("b", "", se.name), el("small", "", `${md2(lst.date)}・最高 ${lst.weight}kg・1RM ${(+val(lst)).toFixed(1)}kg${prv ? `（${diff >= 0 ? "+" : ""}${diff.toFixed(1)}）` : ""}`));
+    const sp = el("span", "fCs"); sp.innerHTML = spark(se.points.map(val), LIFT, 90, 26, false);
+    r.append(ic, nm, sp); lc.append(r);
   }
-  if (!g.children.length) prog.append(el("div", "muted", "まだ記録がありません。筋トレメモのバックアップを Cmd に入れると出ます。"));
-  prog.append(g);
-  const ses = el("section", "panel");
-  ses.append(el("h3", "", "最近の記録"));
-  const sl = el("div", "list2");
-  for (const x of s) {
-    const r = el("div", "li"), n = el("span", "n", `${md2(x.date)}（${dowOf(x.date)}）${x.start ? " " + x.start : ""}`);
-    n.append(el("small", "", x.exercises.map((e) => `${e.name} ${e.best}`).join(" · ")));
-    r.append(n, el("span", "a", `${x.sets}セット`));
-    sl.append(r);
+  row.append(lc);
+  const vc = fCard("hSide", "週ごとの総挙上量", "直近8週（重さ×回数）");
+  vc.append(bars(wkVol, Array.from({ length: 8 }, (_, i) => md2(weekOf(i)[0])), LIFT, (v) => Math.round(v).toLocaleString("ja-JP") + "kg", 7));
+  const total = wkCnt.reduce((a, b) => a + b, 0);
+  vc.append(fFoot(["8週の回数", `${total}回`], ["1週あたり", `${(total / 8).toFixed(1)}回`]));
+  row.append(vc);
+  wrap.append(row);
+  // 最近のトレーニング ＋ メニュー
+  const row2 = el("div", "fRow");
+  const lc2 = el("div", "fCard fList"), lh = el("div", "fHead"); lh.append(el("h3", "", "最近のトレーニング")); lc2.append(lh);
+  if (!s.length) lc2.append(el("div", "fEmpty", "まだ記録がありません。"));
+  for (const x of s.slice(0, 8)) {
+    const r = el("div", "fRec"), ic = el("span", "fIc sm", "筋"); ic.style.background = LIFT;
+    r.title = x.exercises.map((e) => `${e.name} ${e.best}`).join("、");
+    const nm = el("span", "fRn"); nm.append(el("b", "", x.exercises.map((e) => e.name).join("・") || "筋トレ"), el("small", "", [mdDay(x.date), x.start, `${x.sets}セット`].filter(Boolean).join("・")));
+    r.append(ic, nm, el("span", "fRa", `${Math.round(x.volume || 0).toLocaleString("ja-JP")}kg`));
+    lc2.append(r);
   }
-  ses.append(sl);
-  const menu = el("section", "panel");
-  const mh = el("h3", "", "メニュー"); mh.append(el("span", "sub", "Notes/筋トレメニュー.md")); menu.append(mh);
+  row2.append(lc2);
+  const menu = fCard("fMenu", "メニュー", "Notes/筋トレメニュー.md");
   for (const m of d.menus || []) {
-    const det = el("details", "menu"), sum = el("summary", "", m.name), ul = el("ul");
+    const det = el("details", "menu"), ul = el("ul");
     for (const it of m.items) { const li = el("li", "", `${it.name}${it.target ? " ／ " + it.target : ""}`); if (it.memo) li.append(el("small", "", it.memo)); ul.append(li); }
-    det.append(sum, ul); menu.append(det);
+    det.append(el("summary", "", m.name), ul); menu.append(det);
   }
-  if (!(d.menus || []).length) menu.append(el("div", "muted", "メニューはまだありません。"));
-  const g2 = el("div", "grid2"); g2.append(ses, menu);
-  return [head, segRow, tiles, prog, g2];
+  if (!(d.menus || []).length) menu.append(el("div", "fEmpty", "メニューはまだありません。"));
+  row2.append(menu);
+  wrap.append(row2);
+  return [head, wrap];
 }
+
+// スマホの幅とPCの幅で、カレンダーの形を変える
+narrow.addEventListener("change", () => { if (tab !== "chat" && lastDrawn && !lastDrawn.d.error) draw(lastDrawn.kind, lastDrawn.d); });
 
 /* 見本のデータ（Ray の外で開いたとき） */
 const demoData = (() => {
@@ -1709,10 +2029,13 @@ const demoData = (() => {
       categories: [{ name: "食費", amount: 38200 }, { name: "日用品", amount: 12400 }, { name: "通信費", amount: 8800 }, { name: "その他", amount: 27020 }],
       balances: [{ name: "楽天銀行", balance: 210000 }, { name: "三菱UFJ銀行", balance: 202300 }],
       txs: [{ date: td, type: "expense", amount: 910, category: "食費", memo: "昼ごはん", account: "三菱UFJ銀行" },
+        ...[[2, 3200, "食費", "スーパー"], [3, 8800, "通信費", "スマホ"], [4, 1480, "日用品", "洗剤"], [5, 12000, "その他", "本"], [Math.max(1, t.getDate() - 1), 2400, "食費", "夜ごはん"]]
+          .filter(([n]) => n <= t.getDate()).map(([n, amount, category, memo]) => ({ date: day(n), type: "expense", amount, category, memo, account: "楽天銀行" })),
         { date: day(1), type: "income", amount: 230000, category: "給料", memo: "", account: "楽天銀行" }] },
     workout: { series: [{ name: "ベンチプレス", points: [{ date: day(1), weight: 65, e1rm: 76 }, { date: day(3), weight: 67.5, e1rm: 78 }, { date: day(5), weight: 67.5, e1rm: 79 }] },
       { name: "シーテッドロウ", points: [{ date: day(1), weight: 70, e1rm: 80 }, { date: day(5), weight: 75, e1rm: 86 }] }],
-      sessions: [{ date: td, start: "20:54", sets: 10, volume: 2300, exercises: [{ name: "ベンチプレス", best: "67.5kg×5" }, { name: "懸垂", best: "8回" }] }],
+      sessions: [{ date: td, start: "20:54", sets: 10, volume: 2300, exercises: [{ name: "ベンチプレス", best: "67.5kg×5" }, { name: "懸垂", best: "8回" }] },
+        ...[3, 6, 10, 13, 17, 24, 31, 38].map((n, i) => { const d = new Date(t); d.setDate(d.getDate() - n); return { date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, start: "19:30", sets: 9 + (i % 3), volume: 2600 - i * 90, exercises: [{ name: i % 2 ? "シーテッドロウ" : "ベンチプレス", best: "65kg×5" }, { name: "スクワット", best: "80kg×5" }] }; })],
       menus: [{ name: "上半身 • 序", items: [{ name: "ベンチプレス 2セット", target: "5回 67.5kg", memo: "胸を重く" }] }] },
   };
 })();
