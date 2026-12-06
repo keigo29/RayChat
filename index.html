@@ -126,6 +126,91 @@ h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.2; white-space
 .status.down { color: var(--danger); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* 答えにつく図・表・カード（Ray の「@画面」の場面） */
+.row.ray:has(.scns) { max-width: min(600px, 92%); width: 100%; }
+.scns { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; }
+.scn { --f-line: color-mix(in srgb, var(--text) 9%, transparent); --f-text: var(--text); --f-sub: var(--sub); --f-glow: 0;
+  --mono: linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,0) 58%, rgba(0,0,0,.14) 100%);
+  background: var(--card); box-shadow: var(--shadow); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.scnHead { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--sub); }
+.scnHead svg.i { width: 14px; height: 14px; }
+.scnHead b { color: var(--text); font-size: 13px; margin-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scnNone { margin: 0; font-size: 13px; color: var(--sub); }
+.scnTable { overflow-x: auto; }
+.scnTable tr.hl td { background: color-mix(in srgb, var(--text) 7%, transparent); font-weight: 700; }
+.scnSteps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.scnSteps li { display: flex; gap: 10px; align-items: flex-start; }
+.scnSteps li i { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; background: var(--soft); }
+.scnSteps li.on i { background: var(--accent); color: var(--accent-text); }
+.scnSteps li span { padding-top: 1px; }
+.scnCalc { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.scnCalc code { font-size: 14px; }
+.scnCalc .st { color: var(--sub); }
+.scnCalc .res { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.scnChart { position: relative; }
+.scnChart svg { width: 100%; height: 150px; display: block; }
+.scnChart .fGrid line, .scn .fGrid line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.scnAxis { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); }
+.scnLegend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; font-weight: 600; }
+.scnLegend span { display: inline-flex; align-items: center; gap: 5px; }
+.scnLegend i { width: 10px; height: 10px; border-radius: 3px; }
+.scnRange { font-size: 11px; color: var(--sub); }
+.scnKv, .scnList, .scnTodo, .scnHabit, .scnDiff, .scnSrc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.scnKv li, .scnList li, .scnDiff li { display: flex; gap: 8px; align-items: baseline; }
+.scnKv li b { margin-left: auto; }
+.scnList .arr { font-style: normal; color: var(--sub); }
+.scnList small { color: var(--sub); }
+.scnDiagram .svg { overflow-x: auto; } .scnDiagram .svg svg { max-width: 100%; height: auto; }
+.scnDiagram pre.src { margin: 0; font-size: 12px; background: var(--soft); border-radius: 12px; padding: 10px; overflow-x: auto; }
+.scnCal { display: flex; flex-direction: column; gap: 8px; }
+.scnCal .dh { font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 2px; }
+.scnCal .ev { display: flex; gap: 10px; font-size: 13px; padding: 3px 0; }
+.scnCal .ev.done { color: var(--sub); text-decoration: line-through; }
+.scnCal .tm { flex: none; min-width: 84px; font-variant-numeric: tabular-nums; color: var(--sub); }
+.scnTodo li { display: flex; gap: 10px; align-items: center; }
+.scnTodo .chk { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--g300); }
+.scnTodo .chk.on { background: var(--text); border-color: var(--text); }
+.scnTodo li.done .t { color: var(--sub); text-decoration: line-through; }
+.scnTodo small { margin-left: auto; color: var(--sub); white-space: nowrap; } .scnTodo small.late { color: var(--danger); }
+.scnHabit li { display: flex; gap: 10px; align-items: center; }
+.scnHabit .t { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scnHabit .cells { display: flex; gap: 3px; }
+.scnHabit .cells i { width: 12px; height: 12px; border-radius: 3px; background: var(--soft); }
+.scnHabit small { color: var(--sub); min-width: 52px; text-align: right; }
+.scnSeries { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.scnSeries .top { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+.scnSeries .top b { font-size: 18px; } .scnSeries .top small { color: var(--sub); }
+.scnSeries .spk svg { width: 100%; height: 56px; display: block; }
+.scnKakei, .scnWx { display: flex; flex-direction: column; gap: 6px; }
+.scn .kpis { display: flex; gap: 18px; flex-wrap: wrap; }
+.scn .kpis small { display: block; font-size: 11px; color: var(--sub); font-weight: 600; }
+.scn .kpis b { font-size: 18px; letter-spacing: -.02em; }
+.scnKakei .cat { display: grid; grid-template-columns: 76px 1fr auto; gap: 8px; align-items: center; font-size: 12px; }
+.scnKakei .bar { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+.scnKakei .bar i { display: block; height: 100%; border-radius: 4px; }
+.scnWx .hrs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; text-align: center; font-size: 12px; }
+.scnWx .hrs small { display: block; color: var(--sub); } .scnWx .hrs span { display: block; font-size: 11px; }
+.scnNote .path { font-size: 11px; color: var(--sub); }
+.scnNote blockquote { margin: 0; padding: 4px 10px; border-left: 3px solid var(--line); font-size: 13px; white-space: pre-wrap; }
+.scnDiff code { font-size: 12px; overflow-wrap: anywhere; } .scnDiff .add { color: #30a46c; } .scnDiff .del { color: var(--danger); }
+.scnLink { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--soft); color: var(--text); text-decoration: none; }
+.scnLink b { font-size: 13px; } .scnLink small { font-size: 11px; color: var(--sub); } .scnLink q { font-size: 12px; color: var(--sub); }
+
+/* 進み具合 */
+.steps { width: min(420px, 100%); margin-top: 4px; padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--card) 70%, transparent); box-shadow: var(--shadow-sm); font-size: 12px; color: var(--sub); }
+.steps .sh { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: default; list-style: none; }
+details.steps .sh { cursor: pointer; } details.steps .sh::-webkit-details-marker { display: none; }
+.steps .sh svg.i { width: 13px; height: 13px; }
+.steps .sh .took { margin-left: auto; font-variant-numeric: tabular-nums; }
+.steps ol { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+details.steps:not([open]) ol { display: none; }
+.steps li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.steps li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.steps li small { font-variant-numeric: tabular-nums; }
+.steps li i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--g350); }
+.steps li.now i { background: var(--text); animation: dot 1.2s infinite ease-in-out; }
+.steps li.now span { font-weight: 700; }
+
 /* 会話 */
 .log { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; touch-action: pan-y pinch-zoom; display: flex; flex-direction: column; gap: 10px;
   padding: 4px 2px 8px; overscroll-behavior: contain; }
@@ -220,7 +305,7 @@ textarea::placeholder { color: var(--sub); }
   .main { order: 1; min-height: 0; flex: 1; }
   .shell .app, .shell .view { height: 100%; }  /* 下の 100dvh の指定に負けないように */
   .app { padding-bottom: 10px; }
-  body.typing .tabs { display: none; }  /* 入力中は、キーボードの上に下のタブを出さない */
+  body.writing .tabs, .shell:has(#ask:focus) .tabs { display: none; }  /* 入力中は、キーボードの上に下のタブを出さない（JS の印と、フォーカスの両方で隠す） */
 }
 
 /* ---------- タブの中身：MD Workstation（keigo29/DataStore の app/style.css）の部品と同じ形・同じクラス名 ----------
@@ -245,6 +330,15 @@ textarea::placeholder { color: var(--sub); }
 .view .panel * + h3 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .view .noData { color: var(--sub); font-size: 13px; margin: 6px 0; line-height: 1.6; }
 .view .chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--soft); color: var(--sub); }
+.view .uRow { padding: 10px 0; }
+.view .uRow + .uRow { border-top: 1px solid var(--line); }
+.view .uTop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px; }
+.view .uVal { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.view .uBar { height: 8px; border-radius: 999px; background: var(--soft); margin: 8px 0 4px; overflow: hidden; }
+.view .uBar i { display: block; height: 100%; border-radius: 999px; background: var(--text); }
+.view .uBar i.mid { background: var(--warn); }
+.view .uBar i.low { background: var(--danger); }
+.view .uSub { font-size: 11.5px; color: var(--sub); }
 .view .chip.ok { background: var(--accent); background-image: var(--gloss); color: var(--accent-text); }
 .view .inp { width: 100%; height: 46px; border: 0; border-radius: 14px; background: var(--soft); color: var(--text); padding: 0 14px; font: inherit; font-size: 16px;
   -webkit-appearance: none; appearance: none; outline: 0; min-width: 0; }
@@ -461,6 +555,16 @@ details.menu li small { display: block; color: var(--f-sub); font-size: 11.5px; 
 .side .search svg.i { position: absolute; left: 12px; top: 11px; width: 16px; height: 16px; color: var(--sub); }
 .thread.hit { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 6px 10px; }
 .thread.hit small { font-size: 11px; font-weight: 500; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 頼みごと（タスクカード）：動いているものと、最近できたもの */
+.thread.task { min-height: 48px; padding: 6px 10px; }
+.thread.task .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.thread.task .tx .t { flex: none; }
+.thread.task small { font-size: 11px; font-weight: 500; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread.task .ti { flex: none; color: var(--sub); display: grid; }
+.thread.task .ti svg.i { width: 16px; height: 16px; }
+.thread.task.running .ti svg.i { animation: spin 1.2s linear infinite; color: var(--text); }
+.thread.task.done .ti { color: var(--ok-text); }
+.thread.task.failed .ti, .thread.task.failed small { color: var(--danger); }
 .bubble.md { white-space: normal; }
 .md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
 .md p { margin: 0 0 8px; white-space: pre-wrap; }
@@ -485,6 +589,13 @@ details.menu li small { display: block; color: var(--f-sub); font-size: 11.5px; 
 .editing[hidden] { display: none; }
 .editing span { flex: 1; }
 .editing .iconBtn { width: 28px; height: 28px; background: var(--soft); box-shadow: none; }
+/* 指で押す端末は、押せる所を 44px 以上に（2026-12-07） */
+@media (pointer: coarse) {
+  .iconBtn, .view .iconBtn { width: 44px; height: 44px; }
+  .side .new, .side .search .inp { height: 44px; }
+  .thread, .fCat { min-height: 44px; }
+  .btn { height: 44px; }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -591,6 +702,11 @@ const ICON = {
   "notebook-text": '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/>',
   "file-text": '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
   "folder-kanban": '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/>',
+  table: '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
+  "list-ordered": '<path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/>',
+  "calendar-check": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
+  "heart-pulse": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
 };
 function icon(name) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -845,6 +961,8 @@ function addItems(items) {
       if (!r) { r = row("ray", "", i.at); L.insertBefore(r, typing && typing.parentNode === L ? typing : null); }
       if (i.text) setMd(r.querySelector(".bubble"), i.text);
       decorate(r, i.by, i.note);
+      drawScenes(r, i.scenes);
+      drawSteps(r, i.steps);
       addActs(r, i.text);
       drawSuggest(i.suggest);
       answerRow = null; lastRay = null; lastKind = "answer"; rows++;
@@ -897,8 +1015,41 @@ function drawTyping() {
     if (current && hubPartial) { b.className = "bubble"; setMd(b, hubPartial); }  // 答え終わる前から、届いた分を出す
     else if (current && state === "speaking" && stateText) { b.className = "bubble"; b.textContent = stateText; }
     else if (!b.classList.contains("typing")) { b.className = "bubble typing"; b.innerHTML = "<b></b><b></b><b></b>"; }
+    typing.querySelector(".steps")?.remove();
+    if (current && hubSteps.length) typing.append(stepsBox(hubSteps, true));
+    if (!thinkSince) thinkSince = Date.now();
+    tickThink();
     clearEmpty(); const end = atEnd(); $("log").append(typing); if (end) toEnd();
-  } else if (typing) { typing.remove(); }
+  } else if (typing) { typing.remove(); thinkSince = 0; }
+}
+/* 進み具合：だれに聞いたか・どのファイルを読んだか（Ray の progress.py）。考えている間は最後の数行と経った秒、答えのあとは開いて見られる */
+let hubSteps = [], thinkSince = 0, thinkTimer = 0;
+const fmtSec = (n) => (n >= 60 ? `${Math.floor(n / 60)}分${Math.round(n % 60)}秒` : `${Math.round(n)}秒`);
+function tickThink() {
+  const t = typing?.querySelector(".steps .took");
+  if (t && thinkSince) t.textContent = fmtSec((Date.now() - thinkSince) / 1000);
+  clearTimeout(thinkTimer);
+  if (typing && typing.isConnected !== false && thinkSince) thinkTimer = setTimeout(tickThink, 1000);
+}
+function stepsBox(list, live) {
+  const ok = list.filter((x) => x && typeof x.text === "string");
+  const box = el(live ? "div" : "details", "steps" + (live ? " live" : ""));
+  const head = el(live ? "div" : "summary", "sh");
+  head.append(icon("list-checks"), el("span", "", live ? "進み具合" : `進み具合 ${ok.length}件`), el("small", "took", fmtSec(ok.length ? ok[ok.length - 1].sec || 0 : 0)));
+  box.append(head);
+  const ol = el("ol");
+  (live ? ok.slice(-5) : ok).forEach((x, i, a) => {
+    const now = live && i === a.length - 1;
+    const li = el("li", now ? "now" : "");
+    li.append(el("i"), el("span", "", x.text), el("small", "", fmtSec(x.sec || 0)));
+    ol.append(li);
+  });
+  box.append(ol);
+  return box;
+}
+function drawSteps(r, list) {
+  r.querySelector("details.steps")?.remove();
+  if (Array.isArray(list) && list.length) r.insertBefore(stepsBox(list, false), r.querySelector(".meta"));
 }
 function drawConfirm() {  // 「〜しますか？」への答えを、押して返せるようにする
   if (state !== "confirm" || askedIn !== current) { confirmRow?.remove(); confirmRow = null; return; }
@@ -931,7 +1082,7 @@ function drawHead() {
   $("title").textContent = titleOf(current);
   document.title = current ? `${titleOf(current)} – Ray チャット` : "Ray チャット";
   $("foot").textContent = DEMO ? "見本で動いています。Ray の /chat で開くと、Ray とつながります"
-    : current ? "このチャットの中だけで話が続きます" : "";
+    : "";
 }
 function groupOf(t) {  // 一覧の見出し：今日・昨日・7日以内・それより前
   const d = new Date(t * 1000), n = new Date(), day = 86400000;
@@ -978,6 +1129,25 @@ function drawSide() {
   }
   items.push(item("", "声の Ray と共有", "audio-lines"));
   if (current === "new") items.push(item("new", "新しいチャット", "square-pen"));
+  const recent = tasks.filter((k) => k.state === "running" || Date.now() / 1000 - (k.finished || 0) < 86400).slice(0, 4);
+  if (recent.length) {  // 頼みごと：動いているもの（いまの進み具合つき）と、この1日にできたもの
+    const h = document.createElement("div"); h.className = "grp"; h.textContent = "頼みごと"; items.push(h);
+    for (const k of recent) {
+      const a = document.createElement("div");
+      a.className = "thread task " + k.state; a.tabIndex = 0; a.setAttribute("role", "button");
+      const ti = document.createElement("span"); ti.className = "ti"; ti.append(icon(k.state === "running" ? "loader" : k.state === "done" ? "circle-check" : "triangle-alert"));
+      const tx = document.createElement("span"); tx.className = "tx";
+      const t = document.createElement("span"); t.className = "t"; t.textContent = k.title || "頼みごと";
+      const sm = document.createElement("small");
+      const last = (k.steps || []).slice(-1)[0];
+      sm.textContent = k.state === "running" ? (last ? last.text : "始めています…")
+        : k.state === "done" ? `できました${k.sec != null ? `・${Math.round(k.sec)}秒` : ""}${k.by ? `・${k.by}` : ""}` : `止まりました：${k.result || ""}`;
+      tx.append(t, sm); a.append(ti, tx);
+      const go = () => select(k.thread || "");
+      a.addEventListener("click", go); a.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      items.push(a);
+    }
+  }
   let group = "";
   for (const c of chats) {
     const g = groupOf(c.updated || 0);
@@ -985,6 +1155,16 @@ function drawSide() {
     items.push(item(c.id, c.title));
   }
   L.replaceChildren(...items);
+}
+let tasks = [];
+async function loadTasks() {  // 頼みごとの記録（Ray が書く）。前の Ray には無いので、読めなければ出さない
+  if (DEMO) return;
+  try {
+    const r = await fetch("/api/tasks", { headers: { "X-Ray": "1" }, cache: "no-store", credentials: "same-origin" });
+    if (!r.ok) return;
+    const next = (await r.json()).tasks || [];
+    if (JSON.stringify(next) !== JSON.stringify(tasks)) { tasks = next; if (!searchQ) drawSide(); }
+  } catch (e) { /* つながらないときは前のまま */ }
 }
 async function loadChats() {
   if (DEMO) { drawSide(); return; }
@@ -1073,6 +1253,8 @@ function renderThread(d) {
       const r = row("ray", "", m.at);
       setMd(r.querySelector(".bubble"), m.text || "");
       decorate(r, m.by, m.note);
+      drawScenes(r, m.scenes);
+      drawSteps(r, m.steps);
       addActs(r, m.text, { redo: k === msgs.length - 1 && k > lastYou && lastYou >= 0 && idle && !keep ? () => redo(msgs[lastYou].text) : null });
       L.append(r);
     }
@@ -1140,6 +1322,7 @@ async function pollLog() {
     state = "down"; drawStatus();
   } finally { polling = false; }
 }
+let usageNow = null;  // Ray が /events で流す「使える残り」（Claude・Codex・Gemini・無料枠・検索）
 function listen() {
   if (DEMO) return;
   const es = new EventSource("/events", { withCredentials: true });
@@ -1147,6 +1330,12 @@ function listen() {
     let d; try { d = JSON.parse(e.data); } catch (x) { return; }
     const thread = d.thread || "";
     if ((d.partial || "") !== hubPartial) { hubPartial = d.partial || ""; drawTyping(); }
+    const st = Array.isArray(d.steps) ? d.steps : [];
+    if (JSON.stringify(st) !== JSON.stringify(hubSteps)) { hubSteps = st; drawTyping(); }
+    if (d.usage && JSON.stringify(d.usage) !== JSON.stringify(usageNow)) {
+      usageNow = d.usage;
+      if (tab === "records" && vs.sub === "usage") draw("usage", usageNow);
+    }
     if (d.chats && d.chats !== chatsStamp) { chatsStamp = d.chats; loadChats(); if (current && current !== "new") loadThread(); }
     if (d.state !== state || d.text !== stateText || thread !== hubThread) {
       const was = state;
@@ -1189,8 +1378,13 @@ const hasInput = () => !!($("ask").value.trim() || attached);
 function grow() { const t = $("ask"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; drawStatus(); }
 $("ask").addEventListener("input", grow);
 // スマホ：書いている間は下のタブを隠す（キーボードの上に出さない）
-$("ask").addEventListener("focus", () => document.body.classList.add("typing"));
-$("ask").addEventListener("blur", () => setTimeout(() => document.body.classList.remove("typing"), 150));
+// 入力中は下のタブを隠す。タブが下に出るスマホの幅（900px まで）のときだけ、body に印をつける
+// 「typing」は考え中の点の吹き出しの名前なので使わない（つけると画面全体がその形になって左に寄っていた）
+const phone = matchMedia("(max-width: 900px)");
+const setWriting = (on) => document.body.classList.toggle("writing", on && phone.matches);
+$("ask").addEventListener("focus", () => setWriting(true));
+$("ask").addEventListener("blur", () => setTimeout(() => setWriting(document.activeElement === $("ask")), 150));
+phone.addEventListener("change", () => setWriting(document.activeElement === $("ask")));
 $("ask").addEventListener("keydown", (e) => {
   // Enter で送る（Shift+Enter は改行）。日本語の変換中の Enter では送らない
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && matchMedia("(hover: hover)").matches) {
@@ -1412,7 +1606,14 @@ function demoStart() {
     { kind: "you", text: "今日の予定は？", at: "09:12:03" },
     { kind: "ray", text: "今日は2件です。", at: "09:12:05" },
     { kind: "ray", text: "10時から歯医者、15時から副業の打ち合わせです。", at: "09:12:06" },
-    { kind: "answer", text: "今日は2件です。\n- 10:00 歯医者\n- 15:00 副業の打ち合わせ", by: "codex_cmd", at: "09:12:06" },
+    { kind: "answer", text: "今日は2件です。\n- 10:00 歯医者\n- 15:00 副業の打ち合わせ", by: "codex_cmd", at: "09:12:06",
+      scenes: [{ kind: "calendar", data: { title: "今日の予定", events: [{ date: todayStr(), start: "10:00", end: "11:00", title: "歯医者" }, { date: todayStr(), start: "15:00", title: "副業の打ち合わせ" }] } }] },
+    { kind: "you", text: "朝のルーティンを整える手順を教えて", at: "09:20:00" },
+    { kind: "answer", text: "### ポイント\n- **起きる時間**を先に決める\n- 前の晩に準備しておく", by: "claude", at: "09:20:09",
+      steps: [{ text: "Claude に頼みました", sec: 0 }, { text: "読んでいます：Rayの覚え書き.md", sec: 2.1 }, { text: "探しています：「朝」", sec: 3.4 }, { text: "まとめました", sec: 8.7 }],
+      scenes: [{ kind: "steps", data: { title: "朝のルーティン", steps: ["起きる時間を固定する", "水を1杯飲む", "5分だけ体を動かす", "今日のやることを3つ決める"] } },
+        { kind: "chart", data: { title: "起きた時刻", type: "line", unit: "時", labels: ["月", "火", "水", "木", "金"], series: [{ name: "起床", values: [7.5, 7, 6.8, 6.5, 6.5] }] } },
+        { kind: "table", data: { title: "比べ", columns: ["やり方", "続けやすさ"], rows: [["一気に変える", "低い"], ["1つずつ足す", "高い"]], highlight: [1] } }] },
     { kind: "notice", text: "n8n：部屋の温度が28度をこえました", at: "09:40:11" },
     { kind: "you", text: "Inbox に牛乳を買うを追加して", at: "09:41:20" },
     { kind: "ray", text: "Inbox に「牛乳を買う」を追加しました。", at: "09:41:21" },
@@ -1474,6 +1675,7 @@ let viewN = 0;
 async function loadView(quiet) {
   const kind = tab === "records" ? vs.sub : tab;
   if (tab === "chat") return;
+  if (kind === "usage") { draw("usage", usageNow || {}); return; }  // 残りは Ray の /events で届くので、読みに行かない
   const params = kind === "calendar" ? { month: vs.month } : kind === "money" ? { month: vs.mmonth } : {};
   const key = kind + JSON.stringify(params);
   if (quiet && Date.now() - (vs.at[key] || 0) < 30000) return;  // 開いている間は30秒ごとに読み直す
@@ -1492,13 +1694,13 @@ async function loadView(quiet) {
   vs.data[key] = d; vs.at[key] = Date.now();
   draw(kind, d);
 }
-const viewHeadFor = (kind) => viewHead("RAY チャット", { calendar: "予定", todos: "やること", money: "記録", workout: "記録" }[kind]);
+const viewHeadFor = (kind) => viewHead("RAY チャット", { calendar: "予定", todos: "やること", money: "記録", workout: "記録", usage: "記録" }[kind]);
 let lastDrawn = null;
 function draw(kind, d) {
   lastDrawn = { kind, d };
   const box = $("viewIn"), sc = $("view").scrollTop;
   if (d.error) { box.replaceChildren(viewHeadFor(kind), empty("triangle-alert", "読めませんでした", d.error)); return; }
-  box.replaceChildren(...({ calendar: drawCalendar, todos: drawTodos, money: drawMoney, workout: drawWorkout }[kind])(d));
+  box.replaceChildren(...({ calendar: drawCalendar, todos: drawTodos, money: drawMoney, workout: drawWorkout, usage: drawUsage }[kind])(d));
   $("view").scrollTop = sc;
 }
 
@@ -1747,7 +1949,7 @@ async function toggleTodo(i, d) {
 /* 記録：DataStore のお金・ヘルスの部品（.fin） */
 function recSeg() {
   const seg = el("div", "seg");
-  for (const [id, label] of [["money", "お金"], ["workout", "筋トレ"]])
+  for (const [id, label] of [["money", "お金"], ["workout", "筋トレ"], ["usage", "残り"]])
     seg.append(btn(id === vs.sub ? "on" : "", label, () => { vs.sub = id; localStorage.setItem("raychat.records", id); loadView(); }));
   return seg;
 }
@@ -1843,6 +2045,211 @@ function fFoot(l, r) {
   return f;
 }
 
+/* 答えにつく図・表・カード（Ray の「@画面」の場面）。声の Ray がプレゼンテーションのように出す絵を、チャットでも答えの下に出す */
+const SCN_ICON = { table: "table", steps: "list-ordered", calc: "list-ordered", chart: "chart-column", diagram: "folder-kanban",
+  calendar: "calendar-days", todos: "list-todo", habits: "calendar-check", body: "heart-pulse", kakei: "chart-column",
+  workout: "chart-column", weather: "calendar-clock", note: "notebook-text", diff: "file-text", web: "external-link", sources: "external-link" };
+const SCN_NAME = { table: "表", steps: "手順", calc: "計算", chart: "グラフ", diagram: "図", calendar: "予定", todos: "やること",
+  habits: "習慣", body: "からだ", kakei: "家計", workout: "筋トレ", weather: "天気", note: "ノート", diff: "変えたところ", web: "ウェブ", sources: "調べたページ" };
+const str = (x) => (x == null ? "" : String(x));
+const arr = (x) => (Array.isArray(x) ? x : []);
+function drawScenes(r, list) {
+  const ok = arr(list).filter((s) => s && typeof s === "object" && s.data && typeof s.data === "object");
+  if (!ok.length) return;
+  r.querySelector(".scns")?.remove();
+  const box = el("div", "scns");
+  for (const s of ok.slice(0, 4)) {
+    let body = null;
+    try { body = (SCN[s.kind] || (() => null))(s.data); } catch (e) { body = null; }
+    if (!body) continue;
+    const c = el("section", "scn"), h = el("div", "scnHead");
+    h.append(icon(SCN_ICON[s.kind] || "file-text"), el("span", "k", SCN_NAME[s.kind] || s.kind));
+    if (s.data.title) h.append(el("b", "", str(s.data.title)));
+    c.append(h, body);
+    box.append(c);
+  }
+  if (box.children.length) r.insertBefore(box, r.querySelector(".meta"));
+}
+const scnList = (items, cls = "scnList") => { const u = el("ul", cls); items.forEach((x) => u.append(x)); return u; };
+const li = (...kids) => { const l = el("li"); kids.forEach((k) => l.append(typeof k === "string" ? el("span", "", k) : k)); return l; };
+// 線のグラフ（いくつかの系列）
+function lineChart(labels, series, unit) {
+  const W = 600, H = 180, all = series.flatMap((s) => s.values).filter((v) => typeof v === "number");
+  if (!all.length) return null;
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo || Math.abs(hi) || 1) * 0.12; lo -= pad; hi += pad;
+  const n = Math.max(2, labels.length || Math.max(...series.map((s) => s.values.length)));
+  const box = el("div", "scnChart");
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", series.map((s) => `${s.name}：` + s.values.map((v, i) => `${str(labels[i])} ${v}${unit}`).join("、")).join("。"));
+  const paths = series.map((s, k) => {
+    const pts = s.values.map((v, i) => (typeof v === "number" ? [(i / (n - 1)) * W, H - 6 - ((v - lo) / (hi - lo)) * (H - 14)] : null)).filter(Boolean);
+    const c = catColor("", k);
+    return `<path d="${smoothPath(pts)}" fill="none" stroke="${c}" stroke-width="2.2" vector-effect="non-scaling-stroke" class="fGlow" style="--g:${c}"/>`;
+  }).join("");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><g class="fGrid">${[0.25, 0.5, 0.75].map((y) => `<line x1="0" x2="${W}" y1="${H * y}" y2="${H * y}"/>`).join("")}</g>${paths}</svg>`;
+  const ax = el("div", "scnAxis"); ax.append(el("span", "", str(labels[0])), el("span", "", str(labels[labels.length - 1]))); box.append(ax);
+  if (series.length > 1 || series[0].name) {
+    const lg = el("div", "scnLegend");
+    series.forEach((s, k) => { const i = el("span"); const d = el("i"); d.style.background = catColor("", k); i.append(d, str(s.name)); lg.append(i); });
+    box.append(lg);
+  }
+  const last = el("div", "scnRange"); last.textContent = `${Math.round(Math.min(...all) * 10) / 10}〜${Math.round(Math.max(...all) * 10) / 10}${unit}`; box.append(last);
+  return box;
+}
+let scnMermaid = null;
+function scnLoadMermaid() {
+  if (!scnMermaid) scnMermaid = new Promise((ok, ng) => {
+    const sc = document.createElement("script"); sc.src = "/vendor/mermaid.min.js";
+    sc.onload = () => (window.mermaid ? ok(window.mermaid) : ng(new Error("no mermaid")));
+    sc.onerror = () => { sc.remove(); scnMermaid = null; ng(new Error("load")); };
+    document.head.appendChild(sc);
+  });
+  return scnMermaid;
+}
+const SCN = {
+  table(d) {
+    const cols = arr(d.columns), rows = arr(d.rows); if (!rows.length) return null;
+    const wrap = el("div", "scnTable md"), t = el("table"), hl = new Set(arr(d.highlight).map(Number));
+    if (cols.length) { const tr = el("tr"); cols.forEach((c) => tr.append(el("th", "", str(c)))); const th = el("thead"); th.append(tr); t.append(th); }
+    const tb = el("tbody");
+    rows.forEach((row, i) => { const tr = el("tr", hl.has(i) ? "hl" : ""); arr(row).forEach((c) => tr.append(el("td", "", str(c)))); tb.append(tr); });
+    t.append(tb); wrap.append(t); return wrap;
+  },
+  steps(d) {
+    const st = arr(d.steps); if (!st.length) return null;
+    const o = el("ol", "scnSteps");
+    st.forEach((s, i) => { const l = el("li"); /* 話している番号（current）は声のときだけ */ l.append(el("i", "", String(i + 1)), el("span", "", str(s))); o.append(l); });
+    return o;
+  },
+  calc(d) {
+    const b = el("div", "scnCalc");
+    if (d.expr) b.append(el("code", "", str(d.expr)));
+    arr(d.steps).forEach((s) => b.append(el("div", "st", "= " + str(s).replace(/^=\s*/, ""))));
+    if (d.result != null) b.append(el("div", "res", str(d.result)));
+    return b.children.length ? b : null;
+  },
+  chart(d) {
+    const labels = arr(d.labels).map(str), series = arr(d.series).map((s) => ({ name: str(s?.name), values: arr(s?.values).map(Number).filter((v) => !Number.isNaN(v)) })).filter((s) => s.values.length);
+    if (!series.length) return null;
+    const unit = str(d.unit);
+    if (d.type === "bar" && series.length === 1) {
+      const b = el("div"); b.append(bars(series[0].values, labels, CC[1], (v) => `${v.toLocaleString("ja-JP")}${unit}`));
+      const lst = scnList(series[0].values.map((v, i) => li(str(labels[i]), el("b", "", `${v.toLocaleString("ja-JP")}${unit}`))), "scnKv"); b.append(lst);
+      return b;
+    }
+    return lineChart(labels, series, unit);
+  },
+  diagram(d) {
+    const b = el("div", "scnDiagram");
+    if (d.code) {
+      const pre = el("pre", "src", str(d.code)); b.append(pre);
+      scnLoadMermaid().then(async (m) => {
+        const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+        m.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "neutral", fontFamily: "inherit" });
+        const { svg } = await m.render("scnm" + ++svgId, str(d.code));
+        const g = el("div", "svg"); g.innerHTML = svg; pre.replaceWith(g);
+      }).catch(() => {});
+      return b;
+    }
+    const nodes = arr(d.nodes); if (!nodes.length) return null;
+    const names = Object.fromEntries(nodes.map((n) => [str(n.id), str(n.text).split("\n")[0]]));
+    const edges = arr(d.edges);
+    if (edges.length) b.append(scnList(edges.map((e) => li(names[str(e.a)] || str(e.a), el("i", "arr", "→"), names[str(e.b)] || str(e.b), e.text ? el("small", "", str(e.text)) : ""))));
+    else b.append(scnList(nodes.map((n) => li(names[str(n.id)]))));
+    return b;
+  },
+  calendar(d) {
+    const ev = arr(d.events); if (!ev.length) return el("p", "scnNone", "この期間の予定はありません");
+    const by = {}; ev.forEach((e) => (by[e.date] = by[e.date] || []).push(e));
+    const b = el("div", "scnCal");
+    Object.keys(by).sort().slice(0, 14).forEach((k) => {
+      const g = el("div", "cd"); g.append(el("div", "dh", /^\d{4}-\d\d-\d\d$/.test(k) ? mdDay(k) : k));
+      by[k].forEach((e) => { const l = el("div", "ev" + (e.done ? " done" : "")); l.append(el("span", "tm", e.start ? str(e.start) + (e.end ? "–" + str(e.end) : "") : "終日"), el("span", "", str(e.title))); g.append(l); });
+      b.append(g);
+    });
+    return b;
+  },
+  todos(d) {
+    const it = arr(d.items); if (!it.length) return el("p", "scnNone", "やることはありません");
+    return scnList(it.slice(0, 12).map((t) => {
+      const l = li(el("i", "chk" + (t.done ? " on" : "")), el("span", "t", str(t.title)));
+      if (t.due) l.append(el("small", t.overdue ? "late" : "", relDay(t.due)));
+      if (t.done) l.classList.add("done");
+      return l;
+    }), "scnTodo");
+  },
+  habits(d) {
+    const hs = arr(d.habits); if (!hs.length) return null;
+    return scnList(hs.map((h) => {
+      const cells = el("span", "cells");
+      arr(h.cells).forEach((c) => { const i = el("i", str(c.state)); i.title = `${str(c.date)} ${str(c.state)}`; if (c.state === "done") i.style.background = h.color || "var(--text)"; cells.append(i); });
+      return li(el("span", "t", str(h.name)), cells, el("small", "", h.streak ? `${h.streak}日続く` : `${h.done || 0}/${h.due || 0}`));
+    }), "scnHabit");
+  },
+  body(d) { return scnSeries(arr(d.series).map((s) => ({ name: str(s.name), unit: str(s.unit), pts: arr(s.points), change: s.change }))); },
+  workout(d) { return scnSeries(arr(d.series).map((s) => ({ name: str(s.name), unit: "kg", pts: arr(s.points).map((p) => ({ date: p.date, value: p.e1rm ?? p.weight })) }))); },
+  kakei(d) {
+    const b = el("div", "scnKakei"), k = el("div", "kpis");
+    const kp = (t, v) => { const x = el("div"); x.append(el("small", "", t), el("b", "", v)); k.append(x); };
+    kp("収入", yen(d.income || 0)); kp("支出", yen(d.expense || 0)); if (d.remaining != null) kp("予算の残り", yen(d.remaining));
+    b.append(k);
+    const cats = arr(d.categories).filter((c) => c.amount > 0).sort((a, c) => c.amount - a.amount).slice(0, 8);
+    const max = Math.max(1, ...cats.map((c) => c.amount));
+    cats.forEach((c, i) => { const r = el("div", "cat"), bar = el("i"); bar.style.width = (c.amount / max) * 100 + "%"; bar.style.background = catColor(c.name, i); r.append(el("span", "", str(c.name)), el("span", "bar"), el("b", "", yen(c.amount))); r.querySelector(".bar").append(bar); b.append(r); });
+    return b;
+  },
+  weather(d) {
+    const b = el("div", "scnWx"), k = el("div", "kpis");
+    const kp = (t, v) => { const x = el("div"); x.append(el("small", "", t), el("b", "", v)); k.append(x); };
+    if (d.max != null) kp("最高", `${d.max}°`); if (d.min != null) kp("最低", `${d.min}°`); if (d.pop != null) kp("降水", `${d.pop}%`);
+    b.append(k);
+    const hrs = arr(d.hours).filter((_, i) => i % 3 === 0).slice(0, 8);
+    if (hrs.length) { const h = el("div", "hrs"); hrs.forEach((x) => { const c = el("div"); c.append(el("small", "", str(x.time)), el("span", "", str(x.sky)), el("b", "", `${x.temp}°`)); h.append(c); }); b.append(h); }
+    return b;
+  },
+  note(d) {
+    const b = el("div", "scnNote"); b.append(el("div", "path", str(d.path)));
+    const hit = arr(d.lines).filter((l) => l.hit);
+    const lines = (hit.length ? hit : arr(d.lines)).slice(0, 6);
+    lines.forEach((l) => b.append(el("blockquote", "", str(l.text))));
+    return b;
+  },
+  diff(d) {
+    const fs = arr(d.files); if (!fs.length) return el("p", "scnNone", "変えたところはありません");
+    return scnList(fs.slice(0, 12).map((f) => {
+      const ls = arr(f.lines), add = ls.filter((l) => /^\+(?!\+\+)/.test(str(l.text ?? l))).length, del = ls.filter((l) => /^-(?!--)/.test(str(l.text ?? l))).length;
+      return li(el("code", "", str(f.path)), el("small", "add", `+${add}`), el("small", "del", `−${del}`));
+    }), "scnDiff");
+  },
+  web(d) { return d.url ? scnLink(d) : null; },
+  sources(d) { const it = arr(d.items).filter((x) => x && x.url); return it.length ? scnList(it.slice(0, 8).map((x) => { const l = el("li"); l.append(scnLink(x)); return l; }), "scnSrc") : null; },
+};
+function scnLink(d) {
+  let u; try { u = new URL(str(d.url)); } catch (e) { return el("span", "", str(d.title || d.url)); }
+  if (!/^https?:$/.test(u.protocol)) return el("span", "", str(d.title || d.url));
+  const a = el("a", "scnLink"); a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.append(el("b", "", str(d.title || u.hostname)), el("small", "", str(d.site || u.hostname)));
+  if (d.quote) a.append(el("q", "", str(d.quote)));
+  return a;
+}
+function scnSeries(list) {
+  const ok = list.filter((s) => s.pts.filter((p) => typeof p.value === "number").length);
+  if (!ok.length) return el("p", "scnNone", "記録がありません");
+  const b = el("div", "scnSeries");
+  ok.slice(0, 4).forEach((s, k) => {
+    const pts = s.pts.filter((p) => typeof p.value === "number"), vals = pts.map((p) => p.value), last = vals[vals.length - 1];
+    const c = el("div", "one"), top = el("div", "top");
+    const ch = s.change ?? (vals.length > 1 ? last - vals[0] : null);
+    top.append(el("span", "", s.name), el("b", "", `${Math.round(last * 10) / 10}${s.unit}`));
+    if (ch != null && vals.length > 1) top.append(el("small", "", `${ch > 0 ? "+" : ch < 0 ? "−" : "±"}${Math.abs(Math.round(ch * 10) / 10)}${s.unit}`));
+    c.append(top);
+    if (new Set(vals).size > 1) { const sp = el("div", "spk"); sp.innerHTML = spark(vals, catColor("", k), 300, 56, false); c.append(sp); }
+    const ax = el("div", "scnAxis"); ax.append(el("span", "", md2(str(pts[0].date))), el("span", "", md2(str(pts[pts.length - 1].date)))); c.append(ax);
+    b.append(c);
+  });
+  return b;
+}
+
 /* 記録：お金 */
 let moneyCat = null;
 function drawMoney(d) {
@@ -1933,6 +2340,64 @@ function drawMoney(d) {
 
 /* 記録：筋トレ（DataStore のヘルスの筋トレの部分） */
 const LIFT = "#fb923c";
+/* 残り：Ray の /events の usage（Claude・Codex は「残り何％」、Gemini と無料枠は「今日の回数」） */
+function usageRow(name, left, sub, note) {
+  // left は残りの割合（0〜100）。分からないときは null（帯は出さない）
+  const r = el("div", "uRow"), top = el("div", "uTop");
+  top.append(el("b", "", name), el("span", "uVal", left == null ? (note || "不明") : `残り ${left}%`));
+  r.append(top);
+  if (left != null) {
+    const bar = el("div", "uBar"), fill = el("i", left <= 10 ? "low" : left <= 30 ? "mid" : "");
+    fill.style.width = `${Math.max(2, left)}%`;
+    bar.append(fill); bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `${name}の残り ${left}パーセント`);
+    r.append(bar);
+  }
+  if (sub) r.append(el("div", "uSub", sub));
+  return r;
+}
+function resetText(iso) {
+  if (!iso) return "";
+  const t = new Date(iso);
+  if (isNaN(t)) return "";
+  const hm = `${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`;
+  return keyOf(t) === todayStr() ? `今日 ${hm} にもどる` : `${md2(keyOf(t))} ${hm} にもどる`;
+}
+function drawUsage(u) {
+  const head = viewHead("RAY チャット", "記録", recSeg());
+  const out = [head];
+  if (!u || !Object.keys(u).length) {
+    out.push(empty("loader", "まだ読めていません", "Ray が残りを調べています。少し待つと出ます。使えない設定のときは、Ray の設定の ui の usage を確かめてください。"));
+    return out;
+  }
+  const p1 = panel(); p1.append(panelHead("bot", "Claude と Codex", el("span", "", u.checked ? `${u.checked} 時点` : "")));
+  const c = u.claude;
+  if (c && c.ok) {
+    if (c.five_hour) p1.append(usageRow("Claude 5時間", c.five_hour.left, resetText(c.five_hour.resets_at)));
+    if (c.seven_day) p1.append(usageRow("Claude 1週間", c.seven_day.left, resetText(c.seven_day.resets_at)));
+    if (c.as_of) p1.append(el("div", "uSub", `聞けなかったので ${c.as_of} の数です`));
+  } else p1.append(usageRow("Claude", null, c && c.why ? c.why : "", "不明"));
+  const x = u.codex;
+  if (x && x.ok) for (const w of x.windows) p1.append(usageRow(`Codex ${w.name}`, w.left, resetText(w.resets_at)));
+  else if (x) p1.append(usageRow("Codex", null, x.why || "", "不明"));
+  out.push(p1);
+
+  const rows = [];
+  const g = u.gemini;
+  if (g) {
+    if (!g.ok) rows.push(usageRow("Gemini", null, g.why || "", "使えません"));
+    else rows.push(usageRow("Gemini", g.limit ? Math.round((g.left / g.limit) * 100) : null, `今日あと ${g.left}回（上限 ${g.limit}回・${g.reset_hour}時にもどる）`, `今日あと ${g.left}回`));
+  }
+  for (const f of u.free || []) {
+    if (!f.ok) { rows.push(usageRow(f.name, null, f.why || "", "使えません")); continue; }
+    if (f.limit) rows.push(usageRow(f.name, Math.round((f.left / f.limit) * 100), `今日 ${f.used}回 ／ 上限 ${f.limit}回（${f.reset_hour}時にもどる）`));
+    else rows.push(usageRow(f.name, f.exhausted ? 0 : null, `上限は分かりません`, `今日 ${f.used}回`));
+  }
+  const tv = u.tavily;
+  if (tv) rows.push(tv.ok ? usageRow("検索（Tavily）", Math.round((tv.left / tv.limit) * 100), `今月あと ${tv.left}回 ／ ${tv.limit}回`) : usageRow("検索（Tavily）", null, tv.why || "", "不明"));
+  if (rows.length) { const p2 = panel(); p2.append(panelHead("search", "無料枠・検索")); rows.forEach((r) => p2.append(r)); out.push(p2); }
+  out.push(el("div", "noData", "トークンの数ではなく、枠の残りです。Claude と Codex は割合、無料枠は回数で出ます。"));
+  return out;
+}
 function drawWorkout(d) {
   const head = viewHead("RAY チャット", "記録", recSeg());
   const wrap = el("div", "fin");
@@ -2040,6 +2505,12 @@ const demoData = (() => {
   };
 })();
 async function demoView(kind) { return demoData[kind]; }
+if (DEMO) usageNow = {
+  claude: { ok: true, five_hour: { left: 62, resets_at: new Date(Date.now() + 3 * 3600e3).toISOString() }, seven_day: { left: 24, resets_at: new Date(Date.now() + 3 * 864e5).toISOString() } },
+  codex: { ok: true, windows: [{ name: "5時間", left: 88, resets_at: null }, { name: "1週間", left: 7, resets_at: null }] },
+  gemini: { ok: true, left: 380, limit: 450, reset_hour: 17 },
+  free: [{ name: "Groq", ok: true, used: 120, limit: 900, left: 780, reset_hour: 9 }, { name: "Mistral", ok: true, used: 14, limit: 0, left: null, reset_hour: 9 }, { name: "OpenRouter", ok: false, why: "鍵がありません" }],
+  tavily: { ok: true, used: 40, limit: 1000, left: 960 }, checked: "17:10" };
 
 /* ---------- ホーム画面のアプリ（PWA） ---------- */
 // Ray の中で開いたときだけ。つながらないときも、前に開いた画面が出る（sw.js）
@@ -2050,7 +2521,7 @@ if (!DEMO && "serviceWorker" in navigator && (location.protocol === "https:" || 
 window.addEventListener("pageshow", () => refresh());
 window.addEventListener("online", () => refresh());
 
-const refresh = () => { if (DEMO) return; seen(true); if (tab !== "chat") { loadView(true); return; } if (current && current !== "new") loadThread(); else pollLog(); };
+const refresh = () => { if (DEMO) return; seen(true); loadTasks(); if (tab !== "chat") { loadView(true); return; } if (current && current !== "new") loadThread(); else pollLog(); };
 drawTabs(); $("shell").dataset.tab = tab;
 drawStatus();
 loadBrains();
@@ -2058,7 +2529,7 @@ if (DEMO) { current = ""; demoStart(); const qt = new URLSearchParams(location.s
 else {
   const c = new URLSearchParams(location.search).get("c");  // 知らせから開いた：そのチャットを出す
   if (c) { current = c === "voice" ? "" : c; setTab("chat"); history.replaceState(null, "", "/chat"); }
-  drawHead(); drawSide(); loadChats(); loadPush();
+  drawHead(); drawSide(); loadChats(); loadTasks(); loadPush();
   select(current);
   listen(); setInterval(() => { if (!document.hidden) { refresh(); } }, 4000);
   if (tab !== "chat") loadView();
