@@ -60,6 +60,14 @@ RayChat は、Ray が `/chat` で出します。Ray の中で開くので、合�
 
 右上の Lucide `audio-lines` を押すと、声の Ray の画面に移ります。
 
+## 日記（記録タブ）
+
+記録タブのいちばん左。1日ずつ「その日の流れ」（行った場所の写真・予定・筋トレ）と、デイリーに書いたこと（思いついたこと・メモ・観察・悩み・振り返り・やったこと・その日のノート）、使ったお金を、日記のように並べます。上の書き出しは AI を使わず、決まった形で書きます。
+
+- 行った場所：iPhone の Overland（無料のアプリ）が、裏で位置を Ray に送ります。Ray が「同じ所に10分以上いた」所を拾い、Google の場所の名前をつけます。はじめ方は、日記のタブの「位置の記録をはじめる」に出ます（Ray の README の「RayChat の日記」も）
+- 写真：Google の場所の写真を、開くたびに取りに行って出すだけです（保存しない）
+- 位置そのものは Ray を動かす Mac の中（`~/.ray/location`、30日で消す）。終わった日の行った場所だけ Cmd の `Data/places/YYYY-MM-DD.json` に残ります
+
 ## スマホのホーム画面に置く（PWA）
 
 1. Mac を iPhone 用のサーバーにする（actionwithvoice の `desk/server/mac.md`。`setup-mac.sh` が RayChat もクローンします）
@@ -89,6 +97,9 @@ RayChat は、Ray が `/chat` で出します。Ray の中で開くので、合�
 | `GET /api/chats`・`GET /api/chats/<id>` | チャットの一覧・中身（`messages`：`role` you / ray、`text`、`by`、`note`、`suggest`、`at`、`date`）。`?q=言葉` で探す（`snippet` つき） |
 | `POST /api/chats`・`/api/chats/<id>/rename`・`/api/chats/<id>/delete` | チャットを作る・名前を変える・消す。頼むときは `/api/ask` に `"thread": "<id>"`。`"redo": true` で最後の頼みと答えを消して頼み直す |
 | `GET /api/view/calendar?month=YYYY-MM`・`/todos`・`/money?month=`・`/workout` | タブの中身（Cmd を読んだもの） |
+| `GET /api/view/diary?date=YYYY-MM-DD` | 日記（行った場所・その日の流れ・デイリー・お金と筋トレ・決まった形の書き出し） |
+| `GET /api/view/diary-photo?place=<Google の場所 ID>` | 行った場所の写真の URL（Google のもの）。写真は Ray も RayChat も保存しない |
+| `GET /api/view/diary-setup` | Overland に書く受け口（`/api/location?token=…`）の合言葉 |
 | `POST /api/view/todo` `{"source","line","raw","done"}`・`/api/view/todo/add` `{"text","due"}` | やることを終わりにする（戻す）・Inbox に足す。読んだ時から行が変わっていたら書かない（409） |
 | `GET /api/push`・`POST /api/push/subscribe` `{"sub"}`・`unsubscribe`・`seen` `{"endpoint","visible"}`・`test` | 知らせ（Web Push）。鍵と送り先は Mac の `~/.ray/` |
 | `GET /api/log?after=番号` | その日の会話（`you`・`ray`・`notice`・`warn`・`info`・`answer`）。Ray は1文ずつ足すので、続いた `ray` は1つの吹き出しにまとめ、`answer`（書き方を残した全文と、答えたモデル `by`・選んだモデルで答えなかった理由 `note`）が届いたら置きかえる |
@@ -112,4 +123,4 @@ open index.html          # 見本の会話
 open "index.html?empty"  # 何もないとき
 ```
 
-タブの見本は `?demo&tab=calendar`（`todos`・`records`）、チャットの見本は `?demo&chat` です。
+タブの見本は `?demo&tab=calendar`（`todos`・`records`。日記の「位置の記録をはじめる」は `&nolocation`）、チャットの見本は `?demo&chat` です。
