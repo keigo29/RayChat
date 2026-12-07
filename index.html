@@ -2537,7 +2537,7 @@ function visitCard(v) {
   if (!v.named) card.append(placePhoto(v));
   const info = el("div", "dInfo"), txt = el("div");
   txt.append(el("div", "dName", v.name || "名前のわからない場所"),
-    el("div", "dMeta", [v.type, v.address, minText(v.minutes)].filter(Boolean).join("・")));
+    el("div", "dMeta", [minText(v.minutes), v.type, v.address].filter(Boolean).join("・")));
   info.append(...(v.named ? [icon("map-pin")] : []), txt);
   if (v.maps && /^https:\/\//.test(v.maps)) {
     const a = el("a", "iconBtn"); a.href = v.maps; a.target = "_blank"; a.rel = "noopener noreferrer";
