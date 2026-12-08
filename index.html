@@ -212,7 +212,7 @@ details.steps:not([open]) ol { display: none; }
 .steps li.now span { font-weight: 700; }
 
 /* 会話 */
-.log { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; touch-action: pan-y pinch-zoom; display: flex; flex-direction: column; gap: 10px;
+.log { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: 10px;
   padding: 4px 2px 8px; overscroll-behavior: contain; }
 .row { display: flex; flex-direction: column; max-width: 84%; gap: 2px; }
 .row.you { align-self: flex-end; align-items: flex-end; }
@@ -599,6 +599,20 @@ details.menu li small { display: block; color: var(--f-sub); font-size: 11.5px; 
 .md th { font-weight: 600; color: var(--sub); font-size: 12px; }
 .md a { color: inherit; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .md strong { font-weight: 700; }
+/* 折り返し：画面の幅を超えるものは、はみ出さず折り返す（スマホで横に切れない。上の .md の規則より後ろに置く） */
+.row, .bubble, .scns, .scn { min-width: 0; }
+.bubble, .md, .scn, .why { overflow-wrap: anywhere; }
+.md pre code, .scnDiff code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.md .tbl, .scnTable { overflow-x: visible; }
+.md table, .scnTable table { width: 100%; }
+.md th, .md td, .scnTable th, .scnTable td { overflow-wrap: anywhere; }
+.chips .btn { height: auto; min-height: 36px; padding: 8px 14px; border-radius: 18px; white-space: normal; text-align: left; line-height: 1.4; overflow-wrap: anywhere; }
+.view .nRow b, .view .nRow p { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .scnHead b, .steps li span { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .steps li { align-items: flex-start; }
+  .steps li i { margin-top: 5px; }
+}
 .acts2 { display: inline-flex; gap: 0; margin: -6px 0; }
 .acts2 .iconBtn { width: 30px; height: 30px; background: transparent; box-shadow: none; color: var(--sub); }
 .acts2 .iconBtn svg.i { width: 15px; height: 15px; }
@@ -1076,10 +1090,13 @@ function drawTyping() {
     typing.append(document.createElement("div"));
   }
   if (want) {
+    const end = atEnd();  // 吹き出しが大きくなる前に決める（大きくなったあとで測ると、下にいたのに「下にいない」になる）
     const b = typing.firstChild;
-    if (current && hubPartial) { b.className = "bubble"; setMd(b, hubPartial); }  // 答え終わる前から、届いた分を出す
-    else if (current && state === "speaking" && stateText) { b.className = "bubble"; b.textContent = stateText; }
-    else if (!b.classList.contains("typing")) { b.className = "bubble typing"; b.innerHTML = "<b></b><b></b><b></b>"; }
+    if (current && hubPartial) {  // 答え終わる前から、届いた分を出す（同じ文なら、作り直さない）
+      if (b.dataset.partial !== hubPartial || !b.classList.contains("md")) { b.className = "bubble"; setMd(b, hubPartial); b.dataset.partial = hubPartial; }
+    }
+    else if (current && state === "speaking" && stateText) { b.className = "bubble"; b.textContent = stateText; delete b.dataset.partial; }
+    else if (!b.classList.contains("typing")) { b.className = "bubble typing"; b.innerHTML = "<b></b><b></b><b></b>"; delete b.dataset.partial; }
     // 進み具合は、中身が変わったときだけ作り直す（届くたびに消して付け直すと、点の動きがちらつく）
     const sig = current && hubSteps.length ? JSON.stringify(hubSteps.slice(-5).map((x) => [x.text, x.sec | 0])) : "";
     if (typing.dataset.sig !== sig || (sig && !typing.querySelector(".steps"))) {
@@ -1090,9 +1107,9 @@ function drawTyping() {
     if (!thinkSince) thinkSince = Date.now();
     tickThink();
     clearEmpty();
-    const L = $("log"), end = atEnd();
+    const L = $("log");
     if (typing.parentNode !== L || typing !== L.lastElementChild) L.append(typing);  // 付け直すのは、最後でないときだけ
-    if (end) toEnd();
+    if (end && !rendering) toEnd();
   } else if (typing) { typing.remove(); thinkSince = 0; }
 }
 /* 進み具合：だれに聞いたか・どのファイルを読んだか（Ray の progress.py）。考えている間は最後の数行と経った秒、答えのあとは開いて見られる */
@@ -1133,6 +1150,7 @@ function drawSteps(r, list) {
 function drawConfirm() {  // 「〜しますか？」への答えを、押して返せるようにする
   if (state !== "confirm" || askedIn !== current) { confirmRow?.remove(); confirmRow = null; return; }
   if (confirmRow) return;
+  const end = atEnd();
   confirmRow = document.createElement("div");
   confirmRow.className = "chips left";
   for (const [text, name] of [["はい", "thumbs-up"], ["いいえ", "thumbs-down"]]) {
@@ -1141,7 +1159,8 @@ function drawConfirm() {  // 「〜しますか？」への答えを、押して
     b.addEventListener("click", () => send(text));
     confirmRow.append(b);
   }
-  $("log").append(confirmRow); toEnd();
+  $("log").append(confirmRow);
+  if (end && !rendering) toEnd();  // 下を見ているときだけ、下へ（上を読んでいる人は動かさない）
 }
 
 /* ---------- チャット（ChatGPT のように話ごとに分ける） ---------- */
@@ -1149,7 +1168,10 @@ function drawConfirm() {  // 「〜しますか？」への答えを、押して
 let current = localStorage.getItem("raychat.chat") || "";
 if (current === "new") current = "";
 let chats = [], hubThread = "", chatsStamp = 0, askedIn = "", pendingBase = 0, hubPartial = "";
+let rendering = false;  // 会話を作り直している最中（この間は、各部品が下へ動かさない）
+let renderedSig = "";  // 最後に描いた会話の中身（変わっていなければ、作り直さない）
 function resetLog() {
+  renderedSig = "";
   $("log").replaceChildren(); rows = 0; lastKind = ""; lastRay = null; answerRow = null; typing = null; confirmRow = null; suggestRow = null;
 }
 function titleOf(id) {
@@ -1309,16 +1331,19 @@ function renderThread(d) {
   const key = lastKey(d);
   if (staleLast) { if (key === staleLast) return; staleLast = ""; }
   shownKey = key;
-  const end = atEnd() || !rows;
   const keep = pending && (d.messages || []).length <= pendingBase ? pending : null;  // 送った頼みが、まだ残っていない
+  const msgs = d.messages || [];
+  const idle = !(hubThread === d.id && state !== "idle" && state !== "confirm");
+  // 4秒ごとの読み直しで中身が同じなら、作り直さない（作り直すと、スクロール・選んだ文字・開いた所が飛ぶ）
+  const sig = JSON.stringify([d.id, d.title, msgs, idle, !!keep, current, state, askedIn, hubThread]);
+  if (rows && sig === renderedSig) return;
+  const L0 = $("log"), end = atEnd() || !rows, top = L0.scrollTop;
   // 作り直しても、開いていた「進み具合」はそのまま開いておく（何番目の答えかで覚える）
   const openSteps = new Set([...document.querySelectorAll("#log .row[data-k]")].filter((x) => x.querySelector("details.steps[open]")).map((x) => x.dataset.k));
   resetLog();
   const L = $("log");
   let day = "";
-  const msgs = d.messages || [];
   const lastYou = msgs.map((m) => m.role).lastIndexOf("you");
-  const idle = !(hubThread === d.id && state !== "idle" && state !== "confirm");
   msgs.forEach((m, k) => {
     if (m.date && m.date !== day) {
       day = m.date;
@@ -1349,8 +1374,11 @@ function renderThread(d) {
   if (pending) L.append(pending);
   if (!rows && !pending) drawEmpty();
   if (d.title && chats.some((c) => c.id === d.id)) { chats.find((c) => c.id === d.id).title = d.title; drawSide(); drawHead(); }
+  rendering = true;  // 作り直している間は、下へ動かさない（最後に、ここで1回だけ位置を決める）
   drawTyping(); drawConfirm();
-  if (end) toEnd();
+  rendering = false;
+  if (end) toEnd(); else L.scrollTop = top;  // 上を読んでいたなら、その場所に戻す
+  renderedSig = sig;
 }
 
 /* 名前を変える・消す（ダイアログ） */
@@ -1774,7 +1802,10 @@ async function loadView(quiet) {
     return;
   }
   if (n !== viewN) return;
+  const same = JSON.stringify(vs.data[key]) === JSON.stringify(d);
+  const typingNow = $("viewIn").contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   vs.data[key] = d; vs.at[key] = Date.now();
+  if (quiet && (same || typingNow)) return;  // 自動の読み直しで、中身が同じ・入力中なら、描き直さない（書きかけの文字が消える）
   draw(kind, d);
 }
 const viewHeadFor = (kind) => viewHead("RAY チャット", { calendar: "予定", todos: "やること", news: "ニュース", money: "記録", workout: "記録", usage: "記録", diary: "記録" }[kind]);
