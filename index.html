@@ -366,6 +366,24 @@ textarea::placeholder { color: var(--sub); }
 .view .trow .ttl em { font-style: normal; font-weight: 700; font-size: 11px; padding: 0 7px; border-radius: 999px; line-height: 18px; }
 .view .trow .ttl em.bad { color: var(--danger); background: var(--danger-soft); }
 .view .hb-sep { font-size: 11px; font-weight: 700; color: var(--sub); margin: 10px 4px 2px; }
+/* ニュース（Feedly のように、出どころと用語を選ぶ） */
+.view .nRow { display: block; padding: 12px 0; color: inherit; text-decoration: none; }
+.view .nRow + .nRow { border-top: 1px solid var(--line); }
+.view .nRow b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.5; }
+.view .nRow:hover b { text-decoration: underline; }
+.view .nRow p { margin: 4px 0 0; font-size: 12.5px; color: var(--sub); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.view .nMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 11.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.view .chip.hit { background: var(--accent); background-image: var(--gloss); color: var(--accent-text); }
+.view .nSet { margin-bottom: 14px; }
+.view .nOpt { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 13.5px; }
+.view .nOpt + .nOpt { border-top: 1px solid var(--line); }
+.view .nOpt span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.view .nOpt small { display: block; font-size: 11px; color: var(--sub); }
+.view .nTerms { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.view .nTerms .chip { height: 28px; padding: 0 6px 0 11px; font-size: 12.5px; }
+.view .nTerms .chip button { border: 0; background: none; color: inherit; display: grid; place-items: center; padding: 0 2px; cursor: pointer; }
+.view .nTerms .chip svg.i { width: 13px; height: 13px; }
+.view .nSet .addRow { margin-top: 6px; }
 .view .addRow { display: flex; gap: 8px; align-items: center; }
 .view .addRow .inp { height: 42px; font-size: 15px; }
 .view .addRow .inp[type=date] { flex: 0 0 150px; font-variant-numeric: tabular-nums; }
@@ -751,6 +769,8 @@ const ICON = {
   "list-ordered": '<path d="M11 5h10"/><path d="M11 12h10"/><path d="M11 19h10"/><path d="M4 4h1v5"/><path d="M4 9h2"/><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"/>',
   "calendar-check": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
   "heart-pulse": '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  newspaper: '<path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/>',
+  "sliders-horizontal": '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
   "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
 };
 function icon(name) {
@@ -1060,11 +1080,19 @@ function drawTyping() {
     if (current && hubPartial) { b.className = "bubble"; setMd(b, hubPartial); }  // 答え終わる前から、届いた分を出す
     else if (current && state === "speaking" && stateText) { b.className = "bubble"; b.textContent = stateText; }
     else if (!b.classList.contains("typing")) { b.className = "bubble typing"; b.innerHTML = "<b></b><b></b><b></b>"; }
-    typing.querySelector(".steps")?.remove();
-    if (current && hubSteps.length) typing.append(stepsBox(hubSteps, true));
+    // 進み具合は、中身が変わったときだけ作り直す（届くたびに消して付け直すと、点の動きがちらつく）
+    const sig = current && hubSteps.length ? JSON.stringify(hubSteps.slice(-5).map((x) => [x.text, x.sec | 0])) : "";
+    if (typing.dataset.sig !== sig || (sig && !typing.querySelector(".steps"))) {
+      typing.querySelector(".steps")?.remove();
+      if (sig) typing.append(stepsBox(hubSteps, true));
+      typing.dataset.sig = sig;
+    }
     if (!thinkSince) thinkSince = Date.now();
     tickThink();
-    clearEmpty(); const end = atEnd(); $("log").append(typing); if (end) toEnd();
+    clearEmpty();
+    const L = $("log"), end = atEnd();
+    if (typing.parentNode !== L || typing !== L.lastElementChild) L.append(typing);  // 付け直すのは、最後でないときだけ
+    if (end) toEnd();
   } else if (typing) { typing.remove(); thinkSince = 0; }
 }
 /* 進み具合：だれに聞いたか・どのファイルを読んだか（Ray の progress.py）。考えている間は最後の数行と経った秒、答えのあとは開いて見られる */
@@ -1093,8 +1121,14 @@ function stepsBox(list, live) {
   return box;
 }
 function drawSteps(r, list) {
-  r.querySelector("details.steps")?.remove();
-  if (Array.isArray(list) && list.length) r.insertBefore(stepsBox(list, false), r.querySelector(".meta"));
+  const was = r.querySelector("details.steps");
+  const wasOpen = was?.open;
+  was?.remove();
+  if (Array.isArray(list) && list.length) {
+    const box = stepsBox(list, false);
+    if (wasOpen) box.open = true;
+    r.insertBefore(box, r.querySelector(".meta"));
+  }
 }
 function drawConfirm() {  // 「〜しますか？」への答えを、押して返せるようにする
   if (state !== "confirm" || askedIn !== current) { confirmRow?.remove(); confirmRow = null; return; }
@@ -1277,6 +1311,8 @@ function renderThread(d) {
   shownKey = key;
   const end = atEnd() || !rows;
   const keep = pending && (d.messages || []).length <= pendingBase ? pending : null;  // 送った頼みが、まだ残っていない
+  // 作り直しても、開いていた「進み具合」はそのまま開いておく（何番目の答えかで覚える）
+  const openSteps = new Set([...document.querySelectorAll("#log .row[data-k]")].filter((x) => x.querySelector("details.steps[open]")).map((x) => x.dataset.k));
   resetLog();
   const L = $("log");
   let day = "";
@@ -1300,6 +1336,8 @@ function renderThread(d) {
       decorate(r, m.by, m.note);
       drawScenes(r, m.scenes);
       drawSteps(r, m.steps);
+      r.dataset.k = String(k);
+      if (openSteps.has(String(k))) r.querySelector("details.steps")?.setAttribute("open", "");
       addActs(r, m.text, { redo: k === msgs.length - 1 && k > lastYou && lastYou >= 0 && idle && !keep ? () => redo(msgs[lastYou].text) : null });
       L.append(r);
     }
@@ -1671,7 +1709,7 @@ function demoStart() {
 
 /* ---------- タブ：チャット・予定・やること・記録（お金・筋トレ） ---------- */
 // 中身は Ray を動かす Mac の Cmd（MD Workstation と同じ書き方）。AI は呼ばない
-const TABS = [["chat", "message-circle", "チャット"], ["calendar", "calendar", "予定"], ["todos", "list-checks", "やること"], ["records", "chart-column", "記録"]];
+const TABS = [["chat", "message-circle", "チャット"], ["calendar", "calendar", "予定"], ["todos", "list-checks", "やること"], ["news", "newspaper", "ニュース"], ["records", "chart-column", "記録"]];
 let tab = localStorage.getItem("raychat.tab") || "chat";
 if (!TABS.some((t) => t[0] === tab)) tab = "chat";
 const vs = { month: "", sel: "", filter: "all", sub: localStorage.getItem("raychat.records") || "diary", mmonth: "", dday: "", data: {}, at: {} };
@@ -1739,13 +1777,13 @@ async function loadView(quiet) {
   vs.data[key] = d; vs.at[key] = Date.now();
   draw(kind, d);
 }
-const viewHeadFor = (kind) => viewHead("RAY チャット", { calendar: "予定", todos: "やること", money: "記録", workout: "記録", usage: "記録", diary: "記録" }[kind]);
+const viewHeadFor = (kind) => viewHead("RAY チャット", { calendar: "予定", todos: "やること", news: "ニュース", money: "記録", workout: "記録", usage: "記録", diary: "記録" }[kind]);
 let lastDrawn = null;
 function draw(kind, d) {
   lastDrawn = { kind, d };
   const box = $("viewIn"), sc = $("view").scrollTop;
   if (d.error) { box.replaceChildren(viewHeadFor(kind), empty("triangle-alert", "読めませんでした", d.error)); return; }
-  box.replaceChildren(...({ calendar: drawCalendar, todos: drawTodos, money: drawMoney, workout: drawWorkout, usage: drawUsage, diary: drawDiary }[kind])(d));
+  box.replaceChildren(...({ calendar: drawCalendar, todos: drawTodos, news: drawNews, money: drawMoney, workout: drawWorkout, usage: drawUsage, diary: drawDiary }[kind])(d));
   $("view").scrollTop = sc;
 }
 
@@ -1989,6 +2027,100 @@ async function toggleTodo(i, d) {
   if (!r || !r.ok) { i.done = !done; draw("todos", d); toast(j.error || "変えられませんでした。Ray が動いているか確かめてください", true); vs.at = {}; loadView(); return; }
   i.raw = j.line || i.raw;
   toast(done ? `「${i.title}」を完了にしました` : `「${i.title}」をまだにしました`);
+}
+
+/* ニュース：RSS を Ray が読んで届ける。出どころと用語は Cmd の Notes/ニュースの設定.md に保存 */
+vs.nf = "all"; vs.nset = false;
+function newsTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso), n = new Date(), m = Math.round((n - d) / 60000);
+  if (m < 1) return "いま";
+  if (m < 60) return `${m}分前`;
+  if (m < 60 * 24 && keyOf(d) === keyOf(n)) return `${Math.floor(m / 60)}時間前`;
+  return `${md2(keyOf(d))} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+async function saveNews(cfg, d) {
+  if (DEMO) { d.sources = cfg.sources; d.terms = cfg.terms; draw("news", d); return; }
+  const r = await fetch("/api/view/news/set", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Ray": "1" }, body: JSON.stringify(cfg) }).catch(() => null);
+  const j = r ? await r.json().catch(() => ({})) : {};
+  if (!r || !r.ok) { toast(j.error || "保存できませんでした。Ray が動いているか確かめてください", true); return; }
+  vs.data = {}; vs.at = {}; vs.nf = "all"; loadView();
+}
+function drawNews(d) {
+  const gear = btn("iconBtn" + (vs.nset ? " dark" : ""), "sliders-horizontal", () => { vs.nset = !vs.nset; draw("news", d); }, "出どころと用語を選ぶ");
+  const out = [viewHead("RAY チャット", "ニュース", gear)];
+  const cfg = () => ({ sources: d.sources.map((x) => ({ name: x.name, url: x.url })), terms: [...d.terms] });
+  if (vs.nset) {
+    const p = panel("nSet");
+    p.append(panelHead("newspaper", "出どころ", `${d.sources.length}件`));
+    const have = new Set(d.sources.map((x) => x.url));
+    for (const pr of d.presets) {
+      const row = el("div", "nOpt"), t = el("span", "", pr.name);
+      t.append(el("small", "", pr.group));
+      const on = have.has(pr.url);
+      row.append(t, btn("btn small " + (on ? "" : "white"), [icon(on ? "check" : "plus"), on ? "選んでいる" : "足す"], () => {
+        const c = cfg();
+        c.sources = on ? c.sources.filter((x) => x.url !== pr.url) : [...c.sources, { name: pr.name, url: pr.url }];
+        saveNews(c, d);
+      }));
+      p.append(row);
+    }
+    for (const s of d.sources.filter((x) => !d.presets.some((pr) => pr.url === x.url))) {
+      const row = el("div", "nOpt"), t = el("span", "", s.name);
+      t.append(el("small", "", s.url));
+      row.append(t, btn("iconBtn", "x", () => { const c = cfg(); c.sources = c.sources.filter((x) => x.url !== s.url); saveNews(c, d); }, "外す"));
+      p.append(row);
+    }
+    const f = el("form", "addRow"), nm = el("input", "inp"), ur = el("input", "inp");
+    nm.placeholder = "名前（なくてもよい）"; nm.maxLength = 60; ur.placeholder = "RSS のアドレス（https://…）"; ur.type = "url"; ur.maxLength = 500; ur.setAttribute("aria-label", "足す RSS のアドレス");
+    f.append(nm, ur, btn("iconBtn dark", "plus", null, "足す"));
+    f.addEventListener("submit", (e) => {
+      e.preventDefault(); if (!ur.value.trim()) { ur.focus(); return; }
+      const c = cfg(); c.sources.push({ name: nm.value.trim(), url: ur.value.trim() }); saveNews(c, d);
+    });
+    p.append(f, panelHead("search", "用語", "当たった記事に印をつけます"));
+    const tw = el("div", "nTerms");
+    for (const t of d.terms) {
+      const c = el("span", "chip", t);
+      c.append(btn("", "x", () => { const k = cfg(); k.terms = k.terms.filter((x) => x !== t); saveNews(k, d); }, `${t} を外す`));
+      tw.append(c);
+    }
+    if (!d.terms.length) tw.append(noData("まだありません。例：生成AI、円安、地震"));
+    const tf = el("form", "addRow"), ti = el("input", "inp");
+    ti.placeholder = "用語を足して Enter"; ti.maxLength = 40; ti.enterKeyHint = "done"; ti.setAttribute("aria-label", "足す用語");
+    tf.append(ti, btn("iconBtn dark", "plus", null, "足す"));
+    tf.addEventListener("submit", (e) => {
+      e.preventDefault(); if (!ti.value.trim()) { ti.focus(); return; }
+      const k = cfg(); k.terms.push(ti.value.trim()); saveNews(k, d);
+    });
+    p.append(tw, tf);
+    out.push(p);
+  }
+  if (d.empty) { out.push(empty("newspaper", "出どころがありません", "右上の調整ボタンで、読みたいサイトを選んでください。")); return out; }
+  const nHit = d.items.filter((i) => i.hit.length).length;
+  const opts = [["all", "すべて"], ...(d.terms.length ? [["hit", `用語 ${nHit}`]] : []), ...d.sources.map((x) => [x.url, x.name])];
+  if (!opts.some((o) => o[0] === vs.nf)) vs.nf = "all";
+  const seg = el("div", "seg");
+  for (const [id, label] of opts) seg.append(btn(id === vs.nf ? "on" : "", label, () => { vs.nf = id; draw("news", d); }));
+  out.push(seg);
+  const list = d.items.filter((i) => vs.nf === "all" || (vs.nf === "hit" ? i.hit.length : i.url === vs.nf));
+  const p = panel();
+  for (const [u, why] of Object.entries(d.errors || {})) {
+    const s = d.sources.find((x) => x.url === u);
+    if (s && (vs.nf === "all" || vs.nf === u)) p.append(noData(`${s.name}：${why}`));
+  }
+  if (!list.length) p.append(noData(vs.nf === "hit" ? "選んだ用語に当たる記事は、いまありません。" : "記事がありません。"));
+  for (const i of list.slice(0, 120)) {
+    const a = el("a", "nRow"); a.href = i.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.append(el("b", "", i.title));
+    if (i.summary) a.append(el("p", "", i.summary));
+    const m = el("div", "nMeta");
+    m.append(el("span", "", i.source), el("span", "", newsTime(i.date)));
+    for (const h of i.hit) m.append(el("span", "chip hit", h));
+    a.append(m); p.append(a);
+  }
+  out.push(p);
+  return out;
 }
 
 /* 記録：DataStore のお金・ヘルスの部品（.fin） */
@@ -2655,6 +2787,9 @@ const demoData = (() => {
       { date: td, start: "", end: "", title: "洗濯", kind: "due", done: false, source: "デイリー" },
       { date: day(Math.min(last, 20)), start: "", end: "", title: "物件を見る", kind: "milestone", source: "Projects/引越し.md" },
       { date: day(Math.min(last, 12)), start: "18:45", end: "", title: "筋トレ 下半身B", kind: "event", source: "デイリー" }] },
+    news: { empty: false, sources: [{ name: "NHK 主要ニュース", url: "https://www3.nhk.or.jp/rss/news/cat0.xml" }], terms: ["生成AI"], errors: {},
+      presets: [{ group: "一般", name: "NHK 主要ニュース", url: "https://www3.nhk.or.jp/rss/news/cat0.xml" }, { group: "IT", name: "ITmedia NEWS", url: "https://rss.itmedia.co.jp/rss/2.0/news_bursts.xml" }],
+      items: [{ title: "生成AIの新しい決まりを発表", link: "https://example.com/a", date: new Date().toISOString(), summary: "見本のニュースです。", source: "NHK 主要ニュース", url: "https://www3.nhk.or.jp/rss/news/cat0.xml", hit: ["生成AI"] }] },
     todos: { today: td, colors: { "引越し貯金": "#ff7a1a", "応用情報技術者試験": "#8a4dff" }, items: [
       { title: "ZOZOTOWN の後払いを払う", due: day(1), done: false, project: "", source: "Inbox.md" },
       { title: "洗濯", due: td, done: false, project: "", source: `${td.replaceAll("-", "/")}/デイリー.md` },
