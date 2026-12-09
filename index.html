@@ -579,6 +579,8 @@ details.menu li small { display: block; color: var(--f-sub); font-size: 11.5px; 
 .thread.task .tx .t { flex: none; }
 .thread.task small { font-size: 11px; font-weight: 500; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .thread.task .ti { flex: none; color: var(--sub); display: grid; }
+.thread.task .stepWide { display: none; }
+@media (min-width: 901px) { .thread.task .stepNow { display: none; } .thread.task .stepWide { display: inline; } }
 .thread.task .ti svg.i { width: 16px; height: 16px; }
 .thread.task.running .ti svg.i { animation: spin 1.2s linear infinite; color: var(--text); }
 .thread.task.done .ti { color: var(--ok-text); }
@@ -1256,8 +1258,11 @@ function drawSide() {
       const t = document.createElement("span"); t.className = "t"; t.textContent = k.title || "頼みごと";
       const sm = document.createElement("small");
       const last = (k.steps || []).slice(-1)[0];
-      sm.textContent = k.state === "running" ? (last ? last.text : "始めています…")
-        : k.state === "done" ? `できました${k.sec != null ? `・${Math.round(k.sec)}秒` : ""}${k.by ? `・${k.by}` : ""}` : `止まりました：${k.result || ""}`;
+      if (k.state === "running") {  // 手順は、スマホ（一覧が引き出し）のときだけ。左に一覧が出たままの幅では、会話の「進み具合」と二重になる
+        for (const [cls, text] of [["stepNow", last ? last.text : "始めています…"], ["stepWide", "動いています…"]]) {
+          const x = document.createElement("span"); x.className = cls; x.textContent = text; sm.append(x);
+        }
+      } else sm.textContent = k.state === "done" ? `できました${k.sec != null ? `・${Math.round(k.sec)}秒` : ""}${k.by ? `・${k.by}` : ""}` : `止まりました：${k.result || ""}`;
       tx.append(t, sm); a.append(ti, tx);
       const go = () => select(k.thread || "");
       a.addEventListener("click", go); a.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
