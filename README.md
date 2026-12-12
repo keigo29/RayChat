@@ -35,7 +35,7 @@ Siri と Siri アプリのような関係です。
   - 記録 → 筋トレ：`Data/kintore/sets.csv` の前にやった日・今週・この30日・前回の総挙上量、種目ごとの推定1RM の流れ、週ごとの総挙上量（8週）、最近のトレーニング、`Notes/筋トレメニュー.md` のメニュー
   - 書くのは、やることを終わりにする（戻す）と、Inbox に足すことだけ。書いたら Ray が Cmd にコミットします
 - 画面は Cmd の `Design/Workstation の型.md`（MD Workstation と同じ見た目）を守ります。くわしくは Cmd の `Design/アプリ/RayChat.md`
-  - タブ（予定・やること・記録）の中身は、MD Workstation（[keigo29/DataStore](https://github.com/keigo29/DataStore)）の部品をそのまま使っています（月のカレンダー `.cm`・やることの行 `.trow`・予定の行 `.plan`・お金とヘルスのカード `.fin`）。クラス名も同じなので、DataStore の `app/style.css` を変えたら、`index.html` の「タブの中身」の CSS も合わせます
+  - タブ（予定・やること・記録）の中身は、MD Workstation（[keigo29/DataStore](https://github.com/keigo29/DataStore)）の部品をそのまま使っています（月のカレンダー `.cm`・やることの行 `.trow`・予定の行 `.plan`・お金とヘルスのカード `.fin`）。クラス名も同じなので、DataStore の `app/style.css` を変えたら、`app.css` の「タブの中身」の CSS も合わせます
 
 ## 使い方
 
@@ -115,6 +115,8 @@ RayChat は、Ray が `/chat` で出します。Ray の中で開くので、合�
 どれも決まったヘッダー `X-Ray: 1` をつけます（ほかのサイトから勝手に使われないため。サーバーの Ray では、ログインの cookie も要ります）。
 
 ## 画面だけ確かめる
+
+ファイルは3つです：`index.html`（画面の骨組み）・`app.css`（見た目）・`app.js`（動き）。2026-12-12 に `index.html` 1枚から分けました。Ray は `/chat/app.css`・`/chat/app.js` で出します（画面が `/chat` なので、`index.html` からは `chat/app.css` と書き、Ray の外で開いたときは同じフォルダのものを読みます）
 
 `index.html` を、Ray の外（ファイルとしてや、`?demo` をつけて）開くと、見本の会話で動きます。`?empty` で、会話が無いときの画面になります。
 
