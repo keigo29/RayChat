@@ -1,10 +1,12 @@
 /* RayChat の Service Worker（Ray が /chat-sw.js で出す。働く範囲は /chat だけ）
-   - 画面（/chat）：まずネットから。つながらないときは、前に開いた画面を出す（会話は Ray につながってから読む）
+   - 画面（/chat）と部品（/chat/app.css・/chat/app.js）：まずネットから。つながらないときは、前に開いた分を出す（会話は Ray につながってから読む）
    - アイコン・manifest：取っておいたものを使う
    - 会話・状態・頼み（/api・/events）には触らない（いつも Ray から直に）
    - 知らせ（Web Push）：答えができたら出す。押したら、そのチャットを開く */
-const CACHE = "raychat-v2";
+const CACHE = "raychat-v3";
 const SHELL = "/chat";
+// 画面の部品（2026-12-12 に index.html から分けた）：画面と同じく、まずネットから。つながらないときは取っておいたもの
+const PARTS = ["/chat/app.css", "/chat/app.js"];
 const FILES = ["/chat/icon-180.png", "/chat/icon-192.png", "/chat/icon-512.png", "/chat.webmanifest"];
 
 self.addEventListener("install", (e) => {
@@ -29,6 +31,13 @@ self.addEventListener("fetch", (e) => {
       }
       return res;
     }).catch(async () => (await caches.match(SHELL)) || Response.error()));
+    return;
+  }
+  if (PARTS.includes(url.pathname)) {
+    e.respondWith(fetch(e.request).then(async (res) => {
+      if (res.ok) await (await caches.open(CACHE)).put(url.pathname, res.clone());
+      return res;
+    }).catch(async () => (await caches.match(url.pathname)) || Response.error()));
     return;
   }
   if (FILES.includes(url.pathname)) {
